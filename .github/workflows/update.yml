@@ -1,0 +1,40 @@
+name: 盘中更新两融维保比例数据
+
+on:
+  schedule:
+    # 以下均为 UTC；北京时间 = UTC+8
+    - cron: "35,55 1 * * 1-5"      # 09:35 / 09:55 开盘
+    - cron: "*/15 2-3 * * 1-5"     # 10:00-11:45 上午盘 每15分钟
+    - cron: "*/15 5-6 * * 1-5"     # 13:00-14:45 下午盘 每15分钟
+    - cron: "5,20,35 7 * * 1-5"    # 15:05/15:20/15:35 收盘定型
+    - cron: "15 8,9,10,11 * * 1-5" # 16:15-19:15 检查中证数据官网 T-1 官方值发布
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 更新数据
+        run: python3 update_data.py
+
+      - name: 有变化则提交
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if [[ -n "$(git status --porcelain data.js)" ]]; then
+            git add data.js
+            git commit -m "data: 官方/行情更新 $(TZ='Asia/Shanghai' date +'%F %H:%M')"
+            git push
+          else
+            echo "数据无变化，跳过提交"
+          fi
