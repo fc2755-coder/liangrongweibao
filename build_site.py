@@ -8,25 +8,27 @@ SRC = "两融维保比例跟踪看板.html"
 
 html = io.open(SRC, encoding="utf-8").read()
 
-# 1) 提取 DATA → data.js
+# 1) 提取 DATA → data.js（已存在则保留，其内容可能已被 update_data.py 更新）
+import os
 m = re.search(r"var DATA = (\{.*?\});\n", html, re.S)
-data_js = "var DATA = " + m.group(1) + ";\n"
-io.open("data.js", "w", encoding="utf-8").write(data_js)
+data_js = ""
+if not os.path.exists("data.js"):
+    data_js = "var DATA = " + m.group(1) + ";\n"
+    io.open("data.js", "w", encoding="utf-8").write(data_js)
 
-# 2) 清洗宿主属性
+# 2) 先在原始文本上完成锚点替换（依赖未清洗的属性做定位）：
+#    去掉 inject.js、去掉内嵌 DATA 行、在应用脚本前挂 data.js
 out = html
 out = out.replace('<script data-page-node-id="an4m06X4pRFAn6FWLWGxi6" src="/page/page_comm/inject.js"></script>\n', "")
+out = out.replace(m.group(0), "")
+out = out.replace(
+    '<script data-page-node-id="4gP0F9SLT2q9fJdVC7ikZV" data-pnid-children="Hptee5hPkje9fSCotuxgjO">',
+    '<script src="data.js"></script>\n<script>', 1)
+
+# 3) 清洗宿主属性
 out = re.sub(r'\s*data-page-node-id="[^"]*"', "", out)
 out = re.sub(r'\s*data-pnid-children="[^"]*"', "", out)
 out = re.sub(r"<!--pnid:[^>]*-->", "", out)
-
-# 3) 应用脚本里去掉内嵌 DATA 行
-out = out.replace(m.group(0), "")
-
-# 4) 在应用脚本前加载 data.js
-out = out.replace(
-    '<script data-pnid-children="Hptee5hPkje9fSCotuxgjO">',
-    '<script src="data.js"></script>\n<script>', 1)
 
 # 5) 注入盘中实时模块（置于 </body> 前）
 LIVE = r"""
