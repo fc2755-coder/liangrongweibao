@@ -93,7 +93,7 @@ table.t td.txt{text-align:left;white-space:normal;line-height:1.5}
 
 <div class="big2">
   <div class="card est">
-    <h3>盘后推算维持担保比例 <span class="tag warn">模型推算 · 非官方发布值</span></h3>
+    <h3>实时推算维持担保比例 <span class="tag warn">模型推算 · 非官方发布值</span></h3>
     <div class="hint" id="estHint"></div>
     <div class="big-num"><span id="estVal">—</span><small>%</small></div>
     <div class="delta" id="estDelta"></div>
@@ -105,7 +105,7 @@ table.t td.txt{text-align:left;white-space:normal;line-height:1.5}
     </div>
   </div>
   <div class="card">
-    <h3>最新平均维持担保比例 <span class="tag">官网公布值</span></h3>
+    <h3>官网公布平均维持担保比例 <span class="tag">官网公布值</span></h3>
     <div class="hint" id="offHint"></div>
     <div class="big-num"><span id="offVal">—</span><small>%</small></div>
     <div class="delta" id="offDelta"></div>
@@ -286,7 +286,7 @@ function axisDate(){ return {type:'category',data:S.dates,boundaryGap:false,
 /* ---------- header / KPI ---------- */
 document.getElementById('hdrSub').textContent =
  '数据截至 '+K.official_date+'（官方值 T-1）｜样本区间 '+K.first_date+' ~ '+K.official_date+
- '｜'+K.n_days.toLocaleString()+' 个交易日｜'+(E?('盘后推算 '+E.date):'无盘后推算');
+ '｜'+K.n_days.toLocaleString()+' 个交易日｜'+(E?('实时推算 '+E.date):'无实时推算');
 document.getElementById('hdrBadge').textContent = '更新日期 '+meta_generated();
 function meta_generated(){ return DATA.meta.generated_at.slice(0,10); }
 document.getElementById('offHint').textContent = '官网公布值（'+K.official_date+'）· 账户加权';
@@ -310,7 +310,7 @@ document.getElementById('mini4').innerHTML = [
 ].map(function(x,i){return '<div class="mini"><div class="lab">'+x[0]+'</div><div class="val" '+
   (i===1?'style="color:#d92b2b"':(i===2?'style="color:#0a9d58"':''))+'>'+x[1]+'</div><div class="ext">'+x[2]+'</div></div>';}).join('');
 
-/* ---------- 盘后推算（可交互） ---------- */
+/* ---------- 实时推算（可交互情景假设） ---------- */
 function recalc(){
  if(!E) return;
  var v=parseFloat(document.getElementById('csiInput').value);
@@ -330,7 +330,7 @@ function recalc(){
    kv('行情时间',E.date+'（'+E.fetched_at+'）');
 }
 if(E){
- document.getElementById('estHint').textContent='弹性模型推算 · 官方值待 T+1 发布';
+ document.getElementById('estHint').textContent='实时推算 · 官方值待 T+1 发布';
  document.getElementById('csiInput').value=E.csi_close.toFixed(2);
  document.getElementById('estModel').textContent=M.formula+'　R²='+M.r2_250.toFixed(4)+'　RMSE='+M.rmse_250.toFixed(3)+'pp';
  recalc();
@@ -586,9 +586,8 @@ document.getElementById('sources').innerHTML=DATA.sources.map(function(s){
 document.getElementById('gaps').innerHTML=
  '<div class="srcline"><b>官方值</b><span>中证数据账户加权发布值，'+K.official_date+
  '（T-1），T+1 上午跑批更新；'+K.n_days+' 个交易日序列无断点。</span></div>'+
- '<div class="srcline"><b>盘后推算</b><span>'+(E?(E.date+' 中证全指收盘 '+E.csi_close.toFixed(2)+
- ' 为 MCP 实取（'+(E.source||'juzi')+'）；该日官方维保比例尚未发布，页面大卡为弹性模型推算，±1σ '+
- E.lo68.toFixed(2)+'~'+E.hi68.toFixed(2)+'%，非官方值。'):'当前无最新盘后行情，未提供推算值。')+'</span></div>'+
+ '<div class="srcline"><b>实时推算</b><span>'+(E?(E.date+' 中证全指 '+E.csi_close.toFixed(2)+'（腾讯行情实时快照，'+E.fetched_at+' 刷新）；该日官方维保比例尚未发布，页面大卡为弹性模型实时推算，±1σ '+
+ E.lo68.toFixed(2)+'~'+E.hi68.toFixed(2)+'%，非官方值。'):'当前无行情数据，未提供推算值。')+'</span></div>'+
  '<div class="srcline"><b>参考图差异</b><span>参考图样本 2018-01-02 起、均值 268.27%、日变化相关 0.969；本页 2015-07-29 起 '+
  K.n_days+' 日、均值 '+K.mean_all.toFixed(2)+'%、相关 '+K.corr_change.toFixed(4)+
  '，极值与参考图一致，差异仅来自样本起点（2015H2 股灾段）。</span></div>'+
