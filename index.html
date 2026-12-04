@@ -392,7 +392,7 @@ function drawEvents(){
     var e=ev[ps[0].dataIndex];return '<b>'+e.start+'</b> '+e.kind+'<br/>极值 '+e.extreme.toFixed(2)+
      '% @'+e.extreme_date+'<br/>持续 '+e.days+' 日<br/>首触后20日 '+(e.fwd20===null?'—':e.fwd20.toFixed(2)+'%')+
      '<br/>首触后60日 '+(e.fwd60===null?'—':e.fwd60.toFixed(2)+'%');}},
-  legend:{data:['未来20日','未来60日'],top:4,textStyle:{color:'#5b6785'}},
+  legend:{show:false},
   grid:{left:52,right:20,top:36,bottom:72},
   xAxis:{type:'category',data:labs,axisLabel:{color:GREY,fontSize:10,rotate:45},
     axisLine:{lineStyle:{color:'#d8e0f0'}},axisTick:{show:false}},

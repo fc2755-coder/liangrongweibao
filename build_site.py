@@ -66,6 +66,11 @@ SOFT = [
     ("color:e.fwd60>=0?'rgba(217,43,43,.45)':'rgba(10,157,88,.45)'",
      "color:e.is_lo?'rgba(37,99,235,.45)':'rgba(217,116,26,.45)'"),
 ]
+
+# 3.9b) drawEvents 图例颜色与逐柱配色无法对应（柱色按事件类型逐点设置），隐藏图例避免误导
+m7 = re.search(r"(function drawEvents\(\)\{.*?)legend:\{data:\['未来20日','未来60日'\],top:4,textStyle:\{color:'#5b6785'\}\},", out, re.S)
+if m7:
+    out = out.replace(m7.group(0), m7.group(1) + "legend:{show:false},")
 for old, new in TITLES:
     assert old in out, "锚点缺失: " + old[:50]
     out = out.replace(old, new)
