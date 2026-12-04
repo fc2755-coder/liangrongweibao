@@ -124,7 +124,6 @@ table.t td.txt{text-align:left;white-space:normal;line-height:1.5}
     <div class="ctrl" id="rangeCtrl"></div>
     <div class="chart tall" id="c_main"></div>
   </div>
-    <div class="chart short" id="c_roll"></div></div>
   <div class="card"><h3>分阶段区间统计</h3>
     <div class="hint">全样本 2015-07-29 起；「2018 起」为参考图口径，便于逐项对齐。</div>
     <div id="t_stats"></div></div>
@@ -177,11 +176,6 @@ table.t td.txt{text-align:left;white-space:normal;line-height:1.5}
 </div>
 
 <div class="panel" id="p5">
-  <div class="card"><h3>核心结论</h3><div class="hint">结论先行；所有数值由当日数据层自动重算。</div>
-    <div class="notes" id="notes"></div></div>
-</div>
-
-<div class="panel" id="p6">
   <div class="card"><h3>口径与来源</h3><div id="sources"></div></div>
   <div class="card"><h3>数据状态与缺口披露</h3><div id="gaps"></div></div>
   <div class="card"><h3>每日更新</h3>
@@ -334,7 +328,7 @@ if(E){
 }
 
 /* ---------- tabs ---------- */
-var TABS=['总览','阈值信号','前瞻检验','资金面联动','最近明细','结论','口径与来源'];
+var TABS=['总览','阈值信号','前瞻检验','资金面联动','最近明细','口径与来源'];
 document.getElementById('tabs').innerHTML=TABS.map(function(t,i){
  return '<button class="'+(i===0?'on':'')+'" onclick="switchTab('+i+')">'+t+'</button>'; }).join('');
 function switchTab(i){

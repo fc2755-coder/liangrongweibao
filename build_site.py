@@ -67,25 +67,14 @@ for old, new in SOFT:
     out = out.replace(old, new)
 
 
-# 3.7) 总览页精简：删除 历史分布/散点/滚动β 三卡；「核心结论」移至新子页「结论」
-REMOVES = [
-    ("old_two_block", None),
-]
-m2 = re.search(r'  <div class="two">\s*<div class="card"><h3>历史分布</h3>.*?</div>\s*</div>\s*<div class="card"><h3>60 日滚动相关性与滚动 β</h3>.*?</div>\n', out, re.S)
+# 3.7) 总览页精简：删除 历史分布/散点/滚动β 三卡；「核心结论」卡整个删除
+m2 = re.search(r'  <div class="two">\s*<div class="card"><h3>历史分布</h3>.*?</div>\s*</div>\s*<div class="card"><h3>60 日滚动相关性与滚动 β</h3>.*?id="c_roll"></div></div>\n', out, re.S)
 assert m2, "总览待删块未找到"
 out = out.replace(m2.group(0), "")
 
 m3 = re.search(r'  <div class="card"><h3>核心结论</h3>.*?id="notes"></div></div>\n', out, re.S)
 assert m3, "核心结论卡未找到"
-notes_card = m3.group(0).replace('核心结论', '核心结论').replace('<div class="card">', '<div class="card">')
 out = out.replace(m3.group(0), "")
-
-# 新「结论」子页插在原 p5（口径与来源）之前，原 p5 改为 p6
-assert '<div class="panel" id="p5">' in out
-out = out.replace('<div class="panel" id="p5">',
-    '<div class="panel" id="p5">\n' + notes_card + '</div>\n\n<div class="panel" id="p6">')
-out = out.replace("['总览','阈值信号','前瞻检验','资金面联动','最近明细','口径与来源']",
-                  "['总览','阈值信号','前瞻检验','资金面联动','最近明细','结论','口径与来源']")
 
 # 4) 注入盘中实时模块（官方缺口自动衔接版）
 LIVE = r"""
