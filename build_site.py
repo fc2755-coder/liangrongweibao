@@ -51,6 +51,10 @@ TITLES = [
     ("'　R²='+M.r2_250.toFixed(4)+'　RMSE='+M.rmse_250.toFixed(3)+'pp'", "'　R²='+M.r2_250.toFixed(4)"),
 ]
 SOFT = [
+    ("<code>python update_weibao.py</code>：取最新盘后指数 → 重算分析层 → 重建本页与 Excel 底稿；已到最新交易日则跳过取数，重复运行安全。前置条件：主看板每日 10:00 自动化先跑完（官方维保比例为 T-1）。",
+     "官方值主通道：WorkBuddy 自动化（交易日 09:45）经 iFinD EDB（S016720337 维保比例 / S019833832 两融余额）写入 official.json 后运行 <code>python update_data.py --edb official.json</code> 并推送；兜底通道：GitHub Actions 每 30 分钟抓中证数据官网 xlsx。"),
+    ("<code>data/weibao.csv</code>（官方维保，T+1）、<code>data/csiall.parquet</code>（中证全指）、<code>data/margin_bal.csv</code>（融资余额）、<code>data/weibao_market.json</code>（最新盘后行情）、<code>data/weibao_dash.json</code>（本页分析层）。",
+     "本页唯一数据文件为 <code>data.js</code>：序列/KPI/统计/回归模型/推算值均由 <code>update_data.py</code> 每次全量重算写入。"),
     ("'均值','中位','标准差','最高'", "'均值','中位','最高'"),
     ("s.median.toFixed(2),s.std.toFixed(2),", "s.median.toFixed(2),"),
     ("页面大卡为弹性模型实时推算，±1σ '+\n E.lo68.toFixed(2)+'~'+E.hi68.toFixed(2)+'%，非官方值。'", "页面大卡为弹性模型实时推算，非官方值。'"),
@@ -61,6 +65,27 @@ for old, new in TITLES:
     out = out.replace(old, new)
 for old, new in SOFT:
     out = out.replace(old, new)
+
+
+# 3.7) 总览页精简：删除 历史分布/散点/滚动β 三卡；「核心结论」移至新子页「结论」
+REMOVES = [
+    ("old_two_block", None),
+]
+m2 = re.search(r'  <div class="two">\s*<div class="card"><h3>历史分布</h3>.*?</div>\s*</div>\s*<div class="card"><h3>60 日滚动相关性与滚动 β</h3>.*?</div>\n', out, re.S)
+assert m2, "总览待删块未找到"
+out = out.replace(m2.group(0), "")
+
+m3 = re.search(r'  <div class="card"><h3>核心结论</h3>.*?id="notes"></div></div>\n', out, re.S)
+assert m3, "核心结论卡未找到"
+notes_card = m3.group(0).replace('核心结论', '核心结论').replace('<div class="card">', '<div class="card">')
+out = out.replace(m3.group(0), "")
+
+# 新「结论」子页插在原 p5（口径与来源）之前，原 p5 改为 p6
+assert '<div class="panel" id="p5">' in out
+out = out.replace('<div class="panel" id="p5">',
+    '<div class="panel" id="p5">\n' + notes_card + '</div>\n\n<div class="panel" id="p6">')
+out = out.replace("['总览','阈值信号','前瞻检验','资金面联动','最近明细','口径与来源']",
+                  "['总览','阈值信号','前瞻检验','资金面联动','最近明细','结论','口径与来源']")
 
 # 4) 注入盘中实时模块（官方缺口自动衔接版）
 LIVE = r"""
