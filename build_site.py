@@ -76,6 +76,11 @@ m3 = re.search(r'  <div class="card"><h3>核心结论</h3>.*?id="notes"></div></
 assert m3, "核心结论卡未找到"
 out = out.replace(m3.group(0), "")
 
+# 连带删除 notes 容器的顶层渲染语句（否则脚本在此抛 null 错误，后续图表初始化全部中断）
+m3b = re.search(r"document\.getElementById\('notes'\)\.innerHTML=.*?join\(''\);\n", out, re.S)
+assert m3b, "notes 渲染语句未找到"
+out = out.replace(m3b.group(0), "")
+
 # 3.8) 清除失去容器的死代码：drawRoll / drawDist / drawScatter 函数及初始化调用
 m4 = re.search(r'\n/\* -+ 图4 滚动相关 / beta -+ \*/\nfunction drawRoll\(\)\{.*?\n\}\n', out, re.S)
 assert m4, "drawRoll 函数未找到"

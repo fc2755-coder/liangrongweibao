@@ -1,0 +1,203 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e3]:
+    - generic [ref=e4]:
+      - heading "两融维保比例跟踪看板" [level=1] [ref=e5]
+      - generic [ref=e6]: 数据截至 2026-12-03（官方值 T-1）｜样本区间 2015-07-29 ~ 2026-12-03｜2,757 个交易日｜实时推算 2026-12-04
+    - generic [ref=e7]: 更新日期 2026-12-04
+  - generic [ref=e8]:
+    - generic [ref=e9]:
+      - generic [ref=e10]:
+        - heading "实时推算维持担保比例 模型推算 · 非官方发布值" [level=3] [ref=e11]:
+          - text: 实时推算维持担保比例
+          - generic [ref=e12]: 模型推算 · 非官方发布值
+        - generic [ref=e13]: 盘中实时推算 · 官方值待 T+1 发布
+        - generic [ref=e14]: 255.31%
+        - generic [ref=e15]: 较昨收推算 -3.96 pp
+        - table [ref=e16]:
+          - rowgroup [ref=e17]:
+            - row [ref=e18]:
+              - cell "中证全指（实时 13:07:35）" [ref=e19]
+              - cell "4997.61" [ref=e20]
+            - row [ref=e21]:
+              - cell "较昨收 5073.81" [ref=e22]
+              - cell "-1.50%" [ref=e23]
+            - row [ref=e24]:
+              - cell "上证指数（实时）" [ref=e25]
+              - cell "3628.80" [ref=e26]
+            - row [ref=e27]:
+              - cell "基准官方维保（2026-12-03）" [ref=e28]
+              - cell "259.27%" [ref=e29]
+            - row [ref=e30]:
+              - cell "缺口衔接" [ref=e31]
+              - cell "无（官方 T+1 已对齐）" [ref=e32]
+            - row [ref=e33]:
+              - cell "推算模型" [ref=e34]
+              - cell "Δ维保 = 0.0513 + 2.6708 × 涨跌幅" [ref=e35]
+            - row [ref=e36]:
+              - cell "数据来源" [ref=e37]
+              - cell "腾讯行情 qt.gtimg.cn · 盘中自动刷新" [ref=e38]
+        - generic [ref=e39]:
+          - generic [ref=e40]: 中证全指点位
+          - spinbutton [ref=e41]: "5008.60"
+          - button "重新推算" [ref=e42] [cursor=pointer]
+          - generic [ref=e43]: Δ维保(pp) = 0.0513 + 2.6708 × 中证全指日涨跌幅(%) R²=0.9691
+          - generic [ref=e44]: ● 实时 13:07:35 · 中证全指 4997.61（-1.50%）· 每15秒刷新
+      - generic [ref=e45]:
+        - heading "官网公布平均维持担保比例 官网公布值" [level=3] [ref=e46]:
+          - text: 官网公布平均维持担保比例
+          - generic [ref=e47]: 官网公布值
+        - generic [ref=e48]: 官网公布值（2026-12-03）· 账户加权
+        - generic [ref=e49]: 259.27%
+        - generic [ref=e50]: 较前一交易日 -0.27 pp 全样本分位 23.2%
+        - table [ref=e51]:
+          - rowgroup [ref=e52]:
+            - row [ref=e53]:
+              - cell "中证全指（收盘 2026-12-03）" [ref=e54]
+              - cell "5073.81" [ref=e55]
+            - row [ref=e56]:
+              - cell "指数较前一交易日" [ref=e57]
+              - cell "+0.01%" [ref=e58]
+            - row [ref=e59]:
+              - cell "比例较期间均值" [ref=e60]
+              - cell "-8.99 pp" [ref=e61]
+            - row [ref=e62]:
+              - cell "距 290% 过热线" [ref=e63]
+              - cell "30.73 pp" [ref=e64]
+            - row [ref=e65]:
+              - cell "距 230% 底部线" [ref=e66]
+              - cell "29.27 pp" [ref=e67]
+            - row [ref=e68]:
+              - cell "全样本分位 / 2018起分位" [ref=e69]
+              - cell "23.2% / 24.7%" [ref=e70]
+            - row [ref=e71]:
+              - cell "数据状态" [ref=e72]
+              - cell "已对齐 T-1" [ref=e73]
+    - generic [ref=e75]:
+      - generic [ref=e76]:
+        - generic [ref=e77]: 期间均值
+        - generic [ref=e78]: 268.26%
+        - generic [ref=e79]: 2015-07-29 起全样本
+      - generic [ref=e80]:
+        - generic [ref=e81]: 期间最高
+        - generic [ref=e82]: 308.30%
+        - generic [ref=e83]: 2020-07-13
+      - generic [ref=e84]:
+        - generic [ref=e85]: 期间最低
+        - generic [ref=e86]: 215.60%
+        - generic [ref=e87]: 2018-10-18
+      - generic [ref=e88]:
+        - generic [ref=e89]: 日变化相关性
+        - generic [ref=e90]: "0.9710"
+        - generic [ref=e91]: Δ维保 vs 指数日收益
+    - generic [ref=e92]:
+      - button "总览" [ref=e93] [cursor=pointer]
+      - button "阈值信号" [ref=e94] [cursor=pointer]
+      - button "前瞻检验" [ref=e95] [cursor=pointer]
+      - button "资金面联动" [ref=e96] [cursor=pointer]
+      - button "最近明细" [ref=e97] [cursor=pointer]
+      - button "口径与来源" [ref=e98] [cursor=pointer]
+    - generic [ref=e99]:
+      - generic [ref=e100]:
+        - heading "比例 × 中证全指（双轴，刻度各自独立）" [level=3] [ref=e101]
+        - generic [ref=e102]: 红＝平均维持担保比例（左轴）；蓝＝中证全指 000985.CSI（右轴）。阴影为 290/230 阈值区，可缩放。
+        - generic [ref=e103]:
+          - button "近1年" [ref=e104] [cursor=pointer]
+          - button "近3年" [ref=e105] [cursor=pointer]
+          - button "近5年" [ref=e106] [cursor=pointer]
+          - button "全部" [ref=e107] [cursor=pointer]
+          - generic [ref=e108]:
+            - checkbox "显示阈值线" [checked] [ref=e109]
+            - text: 显示阈值线
+      - generic [ref=e111]:
+        - heading "分阶段区间统计" [level=3] [ref=e112]
+        - generic [ref=e113]: 全样本 2015-07-29 起；「2018 起」为参考图口径，便于逐项对齐。
+        - table [ref=e115]:
+          - rowgroup [ref=e116]:
+            - row [ref=e117]:
+              - columnheader "区间" [ref=e118]
+              - columnheader "交易日" [ref=e119]
+              - columnheader "均值" [ref=e120]
+              - columnheader "中位" [ref=e121]
+              - columnheader "最高" [ref=e122]
+              - columnheader "最高日" [ref=e123]
+              - columnheader "最低" [ref=e124]
+              - columnheader "最低日" [ref=e125]
+              - columnheader "水平相关" [ref=e126]
+              - columnheader "日变化相关" [ref=e127]
+          - rowgroup [ref=e128]:
+            - row [ref=e129]:
+              - cell "全样本 2015-07-29 起" [ref=e130]
+              - cell "2757" [ref=e131]
+              - cell "268.26" [ref=e132]
+              - cell "271.10" [ref=e133]
+              - cell "308.30" [ref=e134]
+              - cell "2020-07-13" [ref=e135]
+              - cell "215.60" [ref=e136]
+              - cell "2018-10-18" [ref=e137]
+              - cell "0.780" [ref=e138]
+              - cell "0.9710" [ref=e139]
+            - row [ref=e140]:
+              - cell "2018 起（参考图口径）" [ref=e141]
+              - cell "2164" [ref=e142]
+              - cell "268.24" [ref=e143]
+              - cell "271.07" [ref=e144]
+              - cell "308.30" [ref=e145]
+              - cell "2020-07-13" [ref=e146]
+              - cell "215.60" [ref=e147]
+              - cell "2018-10-18" [ref=e148]
+              - cell "0.807" [ref=e149]
+              - cell "0.9746" [ref=e150]
+            - row [ref=e151]:
+              - cell "2015H2–2019" [ref=e152]
+              - cell "1080" [ref=e153]
+              - cell "262.48" [ref=e154]
+              - cell "265.40" [ref=e155]
+              - cell "294.10" [ref=e156]
+              - cell "2019-04-04" [ref=e157]
+              - cell "215.60" [ref=e158]
+              - cell "2018-10-18" [ref=e159]
+              - cell "0.723" [ref=e160]
+              - cell "0.9687" [ref=e161]
+            - row [ref=e162]:
+              - cell "2020–2022" [ref=e163]
+              - cell "728" [ref=e164]
+              - cell "276.16" [ref=e165]
+              - cell "277.00" [ref=e166]
+              - cell "308.30" [ref=e167]
+              - cell "2020-07-13" [ref=e168]
+              - cell "235.10" [ref=e169]
+              - cell "2022-04-26" [ref=e170]
+              - cell "0.577" [ref=e171]
+              - cell "0.9700" [ref=e172]
+            - row [ref=e173]:
+              - cell "2023–2026" [ref=e174]
+              - cell "949" [ref=e175]
+              - cell "268.77" [ref=e176]
+              - cell "271.70" [ref=e177]
+              - cell "303.51" [ref=e178]
+              - cell "2026-05-13" [ref=e179]
+              - cell "222.00" [ref=e180]
+              - cell "2024-02-05" [ref=e181]
+              - cell "0.855" [ref=e182]
+              - cell "0.9777" [ref=e183]
+            - row [ref=e184]:
+              - cell "2026 年内" [ref=e185]
+              - cell "222" [ref=e186]
+              - cell "279.06" [ref=e187]
+              - cell "282.13" [ref=e188]
+              - cell "303.51" [ref=e189]
+              - cell "2026-05-13" [ref=e190]
+              - cell "240.56" [ref=e191]
+              - cell "2026-11-25" [ref=e192]
+              - cell "0.974" [ref=e193]
+              - cell "0.9844" [ref=e194]
+    - generic [ref=e196]:
+      - generic [ref=e197]:
+        - generic [ref=e198]: 数据源
+        - text: 中证数据（账户加权发布值）· iFinD EDB S016720337 · 橘子 juzi 000985.CSI
+      - generic [ref=e199]:
+        - generic [ref=e200]: 口径
+        - text: 比例统一为百分数数值，257.81 表示 257.81%；Δ 为百分点（pp）。
+      - generic [ref=e201]:
+        - generic [ref=e202]: 免责
+        - text: 内部研究工具，不构成投资建议；模型推算非官方发布值，市场有风险。

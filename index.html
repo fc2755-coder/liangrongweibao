@@ -522,8 +522,6 @@ function filterRows(){ var q=document.getElementById('search').value.trim();
  document.querySelectorAll('#t_recent tbody tr').forEach(function(tr){
    tr.style.display=(!q||tr.id.indexOf(q)>=0)?'':'none'; }); }
 
-document.getElementById('notes').innerHTML=DATA.notes.map(function(n){
- return '<div class="note"><b>'+n.t+'</b><span>'+bold(n.s)+'</span></div>';}).join('');
 document.getElementById('envNote').innerHTML='<b>杠杆水位</b><span>'+bold(DATA.notes[6].s)+'</span>';
 document.getElementById('sources').innerHTML=DATA.sources.map(function(s){
  return '<div class="srcline"><b>'+s.k+'</b><span>'+esc(s.v)+'</span></div>';}).join('');
