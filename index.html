@@ -131,7 +131,7 @@ table.t td.txt{text-align:left;white-space:normal;line-height:1.5}
 
 <div class="panel" id="p1">
   <div class="card"><h3>阈值事件：首次触及后 20 / 60 日中证全指收益</h3>
-    <div class="hint">每根柱为一个非重叠事件簇（间隔 &gt;30 自然日）；正收益红、负收益绿（A 股习惯）。</div>
+    <div class="hint">每根柱为一个非重叠事件簇（间隔 &gt;30 自然日）；<b>橙红＝过热 (&gt;290)、蓝色＝底部 (&lt;230)</b>；深色＝首触后 20 日、浅色＝60 日；柱向上＝正收益、向下＝负收益。</div>
     <div class="chart tall" id="c_events"></div></div>
   <div class="two">
     <div class="card"><h3>阈值汇总</h3><div class="hint">首触后均值 / 中位数 / 胜率。</div><div id="t_evsum"></div></div>
@@ -398,9 +398,9 @@ function drawEvents(){
     axisLine:{lineStyle:{color:'#d8e0f0'}},axisTick:{show:false}},
   yAxis:{type:'value',name:'中证全指收益 %',axisLabel:{color:GREY},splitLine:{lineStyle:{color:'#eef1f8'}}},
   series:[{name:'未来20日',type:'bar',data:ev.map(function(e){return {value:e.fwd20,
-      itemStyle:{color:e.fwd20>=0?RED:GREEN}};})},
+      itemStyle:{color:e.is_lo?'#2563eb':'#d9741a'}};})},
     {name:'未来60日',type:'bar',data:ev.map(function(e){return {value:e.fwd60,
-      itemStyle:{color:e.fwd60>=0?'rgba(217,43,43,.45)':'rgba(10,157,88,.45)'}};})}]});
+      itemStyle:{color:e.is_lo?'rgba(37,99,235,.45)':'rgba(217,116,26,.45)'}};})}]});
 }
 
 /* ---------- 图6 阈值区间 ---------- */
