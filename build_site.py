@@ -43,7 +43,6 @@ for _s, (_l, _st, _en) in zip(_d.get("stats", []), _WIN):
     if _en:
         _s["end"] = _en
 for _n in _d.get("notes", []):
-for _n in _d.get("notes", []):
     if _n.get("t") == "口径与缺口":
         _n["s"] = "官方维保比例为 T-1 发布；当日大卡为模型推算值，非官方发布。前瞻收益为收盘价口径，未计分红与交易成本。"
 io.open("data.js", "w", encoding="utf-8").write("var DATA = " + json.dumps(_d, ensure_ascii=False) + ";\n")
