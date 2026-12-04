@@ -5,3 +5,4 @@ _test.xlsx
 __pycache__/
 *.pyc
 _live_data.js
+.playwright-cli/

@@ -1,3 +1,0 @@
-[    2230ms] TypeError: Cannot set properties of null (setting 'innerHTML')
-    at https://fc2755-coder.github.io/liangrongweibao/:525:43
-[    3822ms] [ERROR] Failed to load resource: the server responded with a status of 404 () @ https://fc2755-coder.github.io/favicon.ico:0
