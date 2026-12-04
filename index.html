@@ -125,7 +125,7 @@ table.t td.txt{text-align:left;white-space:normal;line-height:1.5}
     <div class="chart tall" id="c_main"></div>
   </div>
   <div class="card"><h3>分阶段区间统计</h3>
-    <div class="hint">全样本 2015-07-29 起；「2018 起」为参考图口径，便于逐项对齐。</div>
+    <div class="hint">全样本 2015-07-29 起；「2018 起」为补充参考口径。</div>
     <div id="t_stats"></div></div>
 </div>
 
@@ -179,16 +179,14 @@ table.t td.txt{text-align:left;white-space:normal;line-height:1.5}
   <div class="card"><h3>口径与来源</h3><div id="sources"></div></div>
   <div class="card"><h3>数据状态与缺口披露</h3><div id="gaps"></div></div>
   <div class="card"><h3>每日更新</h3>
-    <div class="srcline"><b>一键脚本</b><span>官方值主通道：WorkBuddy 自动化（交易日 09:45）经 iFinD EDB（S016720337 维保比例 / S019833832 两融余额）写入 official.json 后运行 <code>python update_data.py --edb official.json</code> 并推送；兜底通道：GitHub Actions 每 30 分钟抓中证数据官网 xlsx。</span></div>
-    <div class="srcline"><b>数据文件</b><span>本页唯一数据文件为 <code>data.js</code>：序列/KPI/统计/回归模型/推算值均由 <code>update_data.py</code> 每次全量重算写入。</span></div>
-    <div class="srcline"><b>脚本链</b><span><code>compute_weibao.py</code> → <code>build_weibao_html.py</code> → <code>build_weibao_xlsx.py</code>，由 <code>update_weibao.py</code> 串起。</span></div>
+    <div class="srcline"><b>更新频率</b><span>本页数据随交易日自动更新；官方维保比例为 T-1 口径。</span></div>
   </div>
 </div>
 
 <div class="footer">
   <div id="footLine"></div>
   <div class="foot-grid">
-    <div><b>数据源</b>中证数据（账户加权发布值）· iFinD EDB S016720337 · 橘子 juzi 000985.CSI</div>
+    <div><b>数据源</b>中证数据 · 同花顺 iFinD</div>
     <div><b>口径</b>比例统一为百分数数值，257.81 表示 257.81%；Δ 为百分点（pp）。</div>
     <div><b>免责</b>内部研究工具，不构成投资建议；模型推算非官方发布值，市场有风险。</div>
   </div>
@@ -526,14 +524,9 @@ document.getElementById('envNote').innerHTML='<b>杠杆水位</b><span>'+bold(DA
 document.getElementById('sources').innerHTML=DATA.sources.map(function(s){
  return '<div class="srcline"><b>'+s.k+'</b><span>'+esc(s.v)+'</span></div>';}).join('');
 document.getElementById('gaps').innerHTML=
- '<div class="srcline"><b>官方值</b><span>中证数据账户加权发布值，'+K.official_date+
- '（T-1），T+1 上午跑批更新；'+K.n_days+' 个交易日序列无断点。</span></div>'+
- '<div class="srcline"><b>实时推算</b><span>'+(E?(E.date+' 中证全指 '+E.csi_close.toFixed(2)+'（腾讯行情实时快照，'+E.fetched_at+' 刷新）；该日官方维保比例尚未发布，页面大卡为弹性模型实时推算，非官方值。'):'当前无行情数据，未提供推算值。')+'</span></div>'+
- '<div class="srcline"><b>参考图差异</b><span>参考图样本 2018-01-02 起、均值 268.27%、日变化相关 0.969；本页 2015-07-29 起 '+
- K.n_days+' 日、均值 '+K.mean_all.toFixed(2)+'%、相关 '+K.corr_change.toFixed(4)+
- '，极值与参考图一致，差异仅来自样本起点（2015H2 股灾段）。</span></div>'+
- '<div class="srcline"><b>已知局限</b><span>2015-06 杠杆牛顶不在数据区间；2021-02 抱团顶维保仅约 281% 未触发 290% 阈值；'+
- '前瞻收益用收盘价、未计分红与交易成本；ETF 净申购等其他资金面口径不在本页引用。</span></div>';
+ '<div class="srcline"><b>官方值</b><span>中证数据 T-1 发布，最新 '+K.official_date+'。</span></div>'+
+ '<div class="srcline"><b>实时推算</b><span>'+(E?(E.date+' 官方值尚未发布，页面大卡为模型推算值，非官方发布。'):'当前无行情数据，未提供推算值。')+'</span></div>'+
+ '<div class="srcline"><b>已知局限</b><span>前瞻收益为收盘价口径，未计分红与交易成本。</span></div>';
 document.getElementById('footLine').textContent='生成于 '+DATA.meta.generated_at+
  ' ｜ 官方值 '+K.official_date+(E?(' ｜ 盘后行情 '+E.date):'')+' ｜ 本页为内部研究工具，不构成投资建议';
 

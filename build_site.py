@@ -16,6 +16,24 @@ if not os.path.exists("data.js"):
     data_js = "var DATA = " + m.group(1) + ";\n"
     io.open("data.js", "w", encoding="utf-8").write(data_js)
 
+# 1.1) 口径与来源（DATA.sources）收敛为对外简洁版，始终覆盖写入
+import json
+_dj = io.open("data.js", encoding="utf-8").read()
+_d = json.loads(re.search(r"var DATA = (\{.*\});\s*$", _dj, re.S).group(1))
+_d["sources"] = [
+    {"k": "维保比例", "v": "中证数据官网公布的账户加权平均维持担保比例，日度，2015-07-29 起。"},
+    {"k": "中证全指", "v": "000985.CSI 收盘价，日度。"},
+    {"k": "融资余额", "v": "沪深京三市融资融券余额（亿元），日度。"},
+    {"k": "阈值 290/230", "v": "经验阈值：历史上跌破 230% 多对应系统性出清末段，触及 290% 多对应情绪过热阶段。"},
+    {"k": "前瞻收益", "v": "信号触发后未来 20 / 60 个交易日中证全指累计涨跌幅（收盘价口径，未计分红与交易成本）。"},
+    {"k": "实时推算", "v": "当日官方值发布前，页面大卡基于维保比例与指数的历史统计关系给出推算值，非官方发布，仅供内部参考。"},
+    {"k": "分位", "v": "当前值在 2015 年以来全样本中的历史百分位。"},
+]
+for _n in _d.get("notes", []):
+    if _n.get("t") == "口径与缺口":
+        _n["s"] = "官方维保比例为 T-1 发布；当日大卡为模型推算值，非官方发布。前瞻收益为收盘价口径，未计分红与交易成本。"
+io.open("data.js", "w", encoding="utf-8").write("var DATA = " + json.dumps(_d, ensure_ascii=False) + ";\n")
+
 # 2) 先在原始文本上完成锚点替换（依赖未清洗的属性做定位）：
 #    去掉 inject.js、去掉内嵌 DATA 行、在应用脚本前挂 data.js
 out = html
@@ -59,6 +77,8 @@ SOFT = [
     ("s.median.toFixed(2),s.std.toFixed(2),", "s.median.toFixed(2),"),
     ("页面大卡为弹性模型实时推算，±1σ '+\n E.lo68.toFixed(2)+'~'+E.hi68.toFixed(2)+'%，非官方值。'", "页面大卡为弹性模型实时推算，非官方值。'"),
     ("放宽误差", ""),
+    ("全样本 2015-07-29 起；「2018 起」为参考图口径，便于逐项对齐。",
+     "全样本 2015-07-29 起；「2018 起」为补充参考口径。"),
     # 阈值事件图：颜色改按事件类型区分（橙红=过热 / 蓝=底部），方向表收益正负
     ("每根柱为一个非重叠事件簇（间隔 &gt;30 自然日）；正收益红、负收益绿（A 股习惯）。",
      "每根柱为一个非重叠事件簇（间隔 &gt;30 自然日）；<b>橙红＝过热 (&gt;290)、蓝色＝底部 (&lt;230)</b>；深色＝首触后 20 日、浅色＝60 日；柱向上＝正收益、向下＝负收益。"),
@@ -71,6 +91,7 @@ SOFT = [
 m7 = re.search(r"(function drawEvents\(\)\{.*?)legend:\{data:\['未来20日','未来60日'\],top:4,textStyle:\{color:'#5b6785'\}\},", out, re.S)
 if m7:
     out = out.replace(m7.group(0), m7.group(1) + "legend:{show:false},")
+
 for old, new in TITLES:
     assert old in out, "锚点缺失: " + old[:50]
     out = out.replace(old, new)
@@ -104,6 +125,28 @@ if m6:
     out = out.replace(m6.group(0), "\n")
 out = out.replace("drawMain();drawDist();drawScatter();drawRoll();drawEvents();",
                   "drawMain();drawEvents();")
+
+# 3.10) 口径与来源页收敛为对外简洁版（不暴露内部方法/管线/脚本）
+# a) gaps 渲染块整体替换
+m8 = re.search(r"getElementById\('gaps'\)\.innerHTML=.*?';\n", out, re.S)
+assert m8, "gaps 渲染块未找到"
+gaps_new = ("getElementById('gaps').innerHTML=\n"
+    " '<div class=\"srcline\"><b>官方值</b><span>中证数据 T-1 发布，最新 '+K.official_date+'。</span></div>'+\n"
+    " '<div class=\"srcline\"><b>实时推算</b><span>'+(E?(E.date+' 官方值尚未发布，页面大卡为模型推算值，非官方发布。'):'当前无行情数据，未提供推算值。')+'</span></div>'+\n"
+    " '<div class=\"srcline\"><b>已知局限</b><span>前瞻收益为收盘价口径，未计分红与交易成本。</span></div>';\n")
+out = out.replace(m8.group(0), gaps_new)
+
+# b) 每日更新卡收敛为一行
+m9 = re.search(r'  <div class="card"><h3>每日更新</h3>.*?</div>\n</div>\n\n<div class="footer">', out, re.S)
+assert m9, "每日更新卡未找到"
+out = out.replace(m9.group(0),
+    '  <div class="card"><h3>每日更新</h3>\n'
+    '    <div class="srcline"><b>更新频率</b><span>本页数据随交易日自动更新；官方维保比例为 T-1 口径。</span></div>\n'
+    '  </div>\n</div>\n\n<div class="footer">')
+
+# c) footer 数据源行简化
+out = out.replace("<div><b>数据源</b>中证数据（账户加权发布值）· iFinD EDB S016720337 · 橘子 juzi 000985.CSI</div>",
+                  "<div><b>数据源</b>中证数据 · 同花顺 iFinD</div>")
 
 # 4) 注入盘中实时模块（官方缺口自动衔接版）
 LIVE = r"""
