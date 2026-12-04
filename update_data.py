@@ -20,6 +20,7 @@
 
 仅用 Python 标准库。
 """
+import argparse
 import io
 import json
 import math
@@ -82,6 +83,17 @@ def fetch_official_list(pages=3):
             seen.add(d)
             uniq.append((d, u))
     return uniq
+
+
+def load_edb_official(path):
+    """iFinD EDB 通道：官方值 JSON，格式 [{"date":"YYYY-MM-DD","wb":xx.xxxx,"bal_yi":xxxx.xx}]"""
+    entries = json.load(io.open(path, encoding="utf-8"))
+    out = []
+    for e in entries:
+        out.append((e["date"], {"wb": round(float(e["wb"]), 4),
+                                "bal_yi": round(float(e["bal_yi"]), 2) if e.get("bal_yi") is not None else None}))
+    out.sort(key=lambda x: x[0])
+    return out
 
 
 def parse_official_xlsx(raw):
@@ -404,34 +416,70 @@ def save_data(d):
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--edb", help="iFinD EDB 官方值 JSON 路径（缺省走 csdata 官网抓取）")
+    args = ap.parse_args()
+
     d = load_data()
     S = d["series"]
     last_official = S["dates"][-1]
     prev_last = last_official
-    print(f"[info] 当前官方数据截至 {last_official}（{S['n_days'] if 'n_days' in S else len(S['dates'])} 天）")
+    print(f"[info] 当前官方数据截至 {last_official}（{len(S['dates'])} 天）")
 
-    # 1) 官方新数据
-    entries = fetch_official_list()
-    new_days = [(dt, u) for dt, u in entries if dt > last_official]
-    new_days.sort()
+    # 1) 官方新数据（EDB 优先，否则 csdata 官网）
     appended = 0
-    if new_days:
-        kline = fetch_kline(60)
-        for dt, url in new_days:
+    if args.edb:
+        entries = [(dt, v) for dt, v in load_edb_official(args.edb) if dt > last_official]
+        entries.sort()
+        kline = None
+        for dt, off in entries:
+            if kline is None:
+                kline = fetch_kline(60)
             if dt not in kline:
                 print(f"[warn] {dt} 不在指数日线中（非交易日?），跳过")
                 continue
-            off = parse_official_xlsx(http_get(url, binary=True))
             S["dates"].append(dt)
             S["wb"].append(off["wb"])
             S["csi"].append(kline[dt])
-            S["bal_yi"].append(off["bal_yi"] if off["bal_yi"] else None)
-            S["conc"].append(None)   # 官网 xlsx 无此口径，保持空值
+            S["bal_yi"].append(off["bal_yi"])
+            S["conc"].append(None)
             S["width"].append(None)
             appended += 1
-            print(f"[ok] 追加官方 {dt}: 维保 {off['wb']}%  两融余额 {off['bal_yi']} 亿")
+            print(f"[ok] EDB 追加官方 {dt}: 维保 {off['wb']}%  两融余额 {off['bal_yi']} 亿")
     else:
+        new_days = [(dt, u) for dt, u in fetch_official_list() if dt > last_official]
+        new_days.sort()
+        if new_days:
+            kline = fetch_kline(60)
+            for dt, url in new_days:
+                if dt not in kline:
+                    print(f"[warn] {dt} 不在指数日线中（非交易日?），跳过")
+                    continue
+                off = parse_official_xlsx(http_get(url, binary=True))
+                S["dates"].append(dt)
+                S["wb"].append(off["wb"])
+                S["csi"].append(kline[dt])
+                S["bal_yi"].append(off["bal_yi"] if off["bal_yi"] else None)
+                S["conc"].append(None)   # 官网 xlsx 无此口径，保持空值
+                S["width"].append(None)
+                appended += 1
+                print(f"[ok] 追加官方 {dt}: 维保 {off['wb']}%  两融余额 {off['bal_yi']} 亿")
+    if not appended:
         print("[info] 无新官方数据")
+
+    # 1.5) 回填：EDB 通道追加的日子缺 bal_yi 时，用 csdata 最新 xlsx 补上
+    if any(b is None for b in S["bal_yi"][-10:]):
+        try:
+            entries = fetch_official_list(pages=1)
+            if entries:
+                dt, url = entries[0]
+                idx = S["dates"].index(dt) if dt in S["dates"] else -1
+                if idx >= 0 and S["bal_yi"][idx] is None:
+                    off = parse_official_xlsx(http_get(url, binary=True))
+                    S["bal_yi"][idx] = off["bal_yi"]
+                    print(f"[ok] 回填 {dt} 两融余额 {off['bal_yi']} 亿（csdata）")
+        except Exception as e:
+            print(f"[warn] 余额回填失败（不影响主流程）: {e}")
 
     # 2) 重算派生列与统计
     derive(S)

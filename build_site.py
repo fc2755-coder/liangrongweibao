@@ -3,13 +3,13 @@
 """一次性构建：WorkBuddy 页面源码 → 静态站点（index.html + data.js）"""
 import io
 import re
+import os
 
 SRC = "两融维保比例跟踪看板.html"
 
 html = io.open(SRC, encoding="utf-8").read()
 
 # 1) 提取 DATA → data.js（已存在则保留，其内容可能已被 update_data.py 更新）
-import os
 m = re.search(r"var DATA = (\{.*?\});\n", html, re.S)
 data_js = ""
 if not os.path.exists("data.js"):
@@ -30,8 +30,10 @@ out = re.sub(r'\s*data-page-node-id="[^"]*"', "", out)
 out = re.sub(r'\s*data-pnid-children="[^"]*"', "", out)
 out = re.sub(r"<!--pnid:[^>]*-->", "", out)
 
-# 3.5) 卡片命名：左「实时推算维持担保比例」/ 右「官网公布平均维持担保比例」
+# 3.5) 命名统一：主标题 + 左「实时推算维持担保比例」/ 右「官网公布平均维持担保比例」
 TITLES = [
+    ("<title>两融维持担保比例 · 杠杆账户风险与指数前瞻</title>", "<title>两融维保比例跟踪看板</title>"),
+    ("<h1>融资融券 · 两融维持担保比例与市场走势</h1>", "<h1>两融维保比例跟踪看板</h1>"),
     ("<h3>盘后推算维持担保比例", "<h3>实时推算维持担保比例"),
     ('<h3>最新平均维持担保比例 <span class="tag">官网公布值</span>',
      '<h3>官网公布平均维持担保比例 <span class="tag">官网公布值</span>'),
@@ -40,18 +42,22 @@ TITLES = [
     ("/* ---------- 盘后推算（可交互） ---------- */",
      "/* ---------- 实时推算（可交互情景假设） ---------- */"),
     ("<b>盘后推算</b>", "<b>实时推算</b>"),
+    ("E.date+' 中证全指收盘 '+E.csi_close.toFixed(2)+\n ' 为 MCP 实取（'+(E.source||'juzi')+'）；该日官方维保比例尚未发布，页面大卡为弹性模型推算，±1σ '",
+     "E.date+' 中证全指 '+E.csi_close.toFixed(2)+'（腾讯行情实时快照，'+E.fetched_at+' 刷新）；该日官方维保比例尚未发布，页面大卡为弹性模型实时推算，±1σ '"),
     ("'当前无最新盘后行情，未提供推算值。'", "'当前无行情数据，未提供推算值。'"),
 ]
 for old, new in TITLES:
+    assert old in out, "锚点缺失: " + old[:50]
     out = out.replace(old, new)
 
-# 5) 注入盘中实时模块（置于 </body> 前）
+# 4) 注入盘中实时模块（官方缺口自动衔接版）
 LIVE = r"""
 <script>
-/* ===== 盘中实时推算 · 数据源 腾讯行情 qt.gtimg.cn（script 标签直连，无跨域） ===== */
+/* ===== 盘中实时推算 · 官方缺口自动衔接 · 数据源 腾讯行情 qt.gtimg.cn（script 标签直连） ===== */
 (function(){
   var M = DATA.model, S = DATA.series;
-  var baseWb = S.wb[S.wb.length-1], baseDate = S.dates[S.dates.length-1];
+  var N = S.dates.length;
+  var baseWb = S.wb[N-1], baseDate = S.dates[N-1];
   var stat = document.createElement('div');
   stat.style.cssText = 'font-size:12px;margin-top:10px;font-weight:700;color:#5b6785';
   var estModel = document.getElementById('estModel');
@@ -66,24 +72,51 @@ LIVE = r"""
       '<span style="color:#0a9d58">● 实时</span> ' :
       '<span style="color:#8792a8">○ 行情</span> ') + txt; }
 
+  /* 官方基准缺口衔接：
+     - 昨收 == 内嵌序列最新收盘 → 官方基准即昨收（T+1 已对齐），无缺口；
+     - 否则昨收是 baseDate 之后某交易日的收盘：用「昨收/基准日收盘」的指数涨幅
+       做一次模型衔接；缺口 >1 个交易日（服务端多日未更新）时合并衔接并放宽误差。 */
+  function chainBase(prev, qdate){
+    var tol = 0.02;
+    if (S.csi[N-1] && Math.abs(prev - S.csi[N-1]) < tol)
+      return { wb: baseWb, gap: 0, note: '无缺口（官方基准即昨收）' };
+    var rAll = (prev / S.csi[N-1] - 1) * 100;
+    var dAll = M.alpha_250 + M.beta_250 * rAll;
+    var dd = Math.round((new Date(qdate) - new Date(baseDate)) / 86400000);
+    if (dd <= 4)  /* 常态：官方 T+1 未发布，缺 1 个交易日 */
+      return { wb: baseWb + dAll, gap: 1,
+               note: '缺口 ' + baseDate + ' → 昨收，已按模型衔接（Δ ' + fmt(dAll,2,true) + ' pp）' };
+    return { wb: baseWb + dAll, gap: dd,
+             note: '服务端数据滞后 ' + dd + ' 天，多日合并衔接，误差偏大' };
+  }
+
   function render(q){
     var r = (q.csi / q.prev - 1) * 100;
-    var dw = M.alpha_250 + M.beta_250 * r, wb = baseWb + dw;
+    var cb = chainBase(q.prev, q.date);
+    var dw = M.alpha_250 + M.beta_250 * r, wb = cb.wb + dw;
+    var sig = M.rmse_250 * Math.sqrt(Math.max(cb.gap, 0) + 1);
     var inT = tradingNow();
     document.getElementById('estVal').textContent = wb.toFixed(2);
     document.getElementById('estDelta').innerHTML =
-      '<span class="' + cls(dw) + '">较官方基准 ' + fmt(dw,2,true) + ' pp</span>' +
-      '　<span class="muted" style="font-weight:400">±1σ ' + (wb - M.rmse_250).toFixed(2) +
-      '~' + (wb + M.rmse_250).toFixed(2) + '%</span>';
+      '<span class="' + cls(dw) + '">较昨收推算 ' + fmt(dw,2,true) + ' pp</span>' +
+      '　<span class="muted" style="font-weight:400">±1σ ' + (wb - sig).toFixed(2) +
+      '~' + (wb + sig).toFixed(2) + '%</span>';
     document.getElementById('estKv').innerHTML =
       kv('中证全指（实时 ' + q.t + '）', q.csi.toFixed(2)) +
       kv('较昨收 ' + q.prev.toFixed(2), '<span class="' + cls(r) + '">' + fmt(r,2,true) + '%</span>') +
       kv('上证指数（实时）', q.sh.toFixed(2)) +
       kv('基准官方维保（' + baseDate + '）', baseWb.toFixed(2) + '%') +
+      kv('缺口衔接', cb.gap === 0 ? '无（官方 T+1 已对齐）' :
+        (cb.gap === 1 ? cb.note :
+         '<span style="color:#c26a1a">' + cb.note + '</span>')) +
       kv('推算模型', 'Δ维保 = ' + M.alpha_250.toFixed(4) + ' + ' + M.beta_250.toFixed(4) + ' × 涨跌幅') +
       kv('数据来源', '腾讯行情 qt.gtimg.cn' + (inT ? ' · 盘中自动刷新' : ''));
     var h = document.getElementById('estHint');
-    if (h) h.textContent = inT ? '盘中实时推算 · 官方值待 T+1 发布' : '实时行情推算 · 官方值待 T+1 发布';
+    if (h) h.textContent = (inT ? '盘中实时推算' : '实时行情推算') +
+      ' · 官方值待 T+1 发布' + (cb.gap > 1 ? ' · 官方数据滞后' : '');
+    document.getElementById('hdrSub').textContent =
+      '数据截至 ' + baseDate + '（官方值 T-1）｜样本区间 ' + S.dates[0] + ' ~ ' + baseDate +
+      '｜' + N.toLocaleString() + ' 个交易日｜实时推算 ' + q.date;
     setStat(q.t + ' · 中证全指 ' + q.csi.toFixed(2) + '（' + fmt(r,2,true) + '%）· 每15秒刷新', inT);
   }
 
@@ -96,8 +129,10 @@ LIVE = r"""
         if (!csi) throw new Error('no data');
         var fc = csi.split('~'), fs = sh ? sh.split('~') : null;
         var t = fc[30];
+        if (!t || t.length < 14) throw new Error('bad ts');
         render({ csi: parseFloat(fc[3]), prev: parseFloat(fc[4]),
                  t: t.slice(8,10) + ':' + t.slice(10,12) + ':' + t.slice(12,14),
+                 date: t.slice(0,4) + '-' + t.slice(4,6) + '-' + t.slice(6,8),
                  sh: fs ? parseFloat(fs[3]) : NaN });
       } catch(e){ setStat('行情解析失败，将自动重试', false); }
       document.head.removeChild(s);
@@ -116,4 +151,4 @@ LIVE = r"""
 out = out.replace("</body></html>", LIVE + "\n</body></html>")
 
 io.open("index.html", "w", encoding="utf-8").write(out)
-print("index.html:", len(out), "bytes; data.js:", len(data_js), "bytes")
+print("index.html:", len(out), "bytes; data.js:", len(data_js) or "(保留现有)")
