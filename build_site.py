@@ -45,9 +45,21 @@ TITLES = [
     ("E.date+' 中证全指收盘 '+E.csi_close.toFixed(2)+\n ' 为 MCP 实取（'+(E.source||'juzi')+'）；该日官方维保比例尚未发布，页面大卡为弹性模型推算，±1σ '",
      "E.date+' 中证全指 '+E.csi_close.toFixed(2)+'（腾讯行情实时快照，'+E.fetched_at+' 刷新）；该日官方维保比例尚未发布，页面大卡为弹性模型实时推算，±1σ '"),
     ("'当前无最新盘后行情，未提供推算值。'", "'当前无行情数据，未提供推算值。'"),
+    # 去除 ±σ 误差区间与 RMSE 等标识（用户要求：不展示误差讨论）
+    ("'　<span class=\"muted\" style=\"font-weight:400\">±1σ '+(wb-M.rmse_250).toFixed(2)+'~'+(wb+M.rmse_250).toFixed(2)+'%</span>'", "''"),
+    ("kv('±1.96σ 区间',(wb-1.96*M.rmse_250).toFixed(2)+'~'+(wb+1.96*M.rmse_250).toFixed(2)+'%')+", ""),
+    ("'　R²='+M.r2_250.toFixed(4)+'　RMSE='+M.rmse_250.toFixed(3)+'pp'", "'　R²='+M.r2_250.toFixed(4)"),
+]
+SOFT = [
+    ("'均值','中位','标准差','最高'", "'均值','中位','最高'"),
+    ("s.median.toFixed(2),s.std.toFixed(2),", "s.median.toFixed(2),"),
+    ("页面大卡为弹性模型实时推算，±1σ '+\n E.lo68.toFixed(2)+'~'+E.hi68.toFixed(2)+'%，非官方值。'", "页面大卡为弹性模型实时推算，非官方值。'"),
+    ("放宽误差", ""),
 ]
 for old, new in TITLES:
     assert old in out, "锚点缺失: " + old[:50]
+    out = out.replace(old, new)
+for old, new in SOFT:
     out = out.replace(old, new)
 
 # 4) 注入盘中实时模块（官方缺口自动衔接版）
@@ -75,7 +87,7 @@ LIVE = r"""
   /* 官方基准缺口衔接：
      - 昨收 == 内嵌序列最新收盘 → 官方基准即昨收（T+1 已对齐），无缺口；
      - 否则昨收是 baseDate 之后某交易日的收盘：用「昨收/基准日收盘」的指数涨幅
-       做一次模型衔接；缺口 >1 个交易日（服务端多日未更新）时合并衔接并放宽误差。 */
+       做一次模型衔接；缺口 >1 个交易日（服务端多日未更新）时合并衔接。 */
   function chainBase(prev, qdate){
     var tol = 0.02;
     if (S.csi[N-1] && Math.abs(prev - S.csi[N-1]) < tol)
@@ -87,28 +99,23 @@ LIVE = r"""
       return { wb: baseWb + dAll, gap: 1,
                note: '缺口 ' + baseDate + ' → 昨收，已按模型衔接（Δ ' + fmt(dAll,2,true) + ' pp）' };
     return { wb: baseWb + dAll, gap: dd,
-             note: '服务端数据滞后 ' + dd + ' 天，多日合并衔接，误差偏大' };
+             note: '服务端数据滞后 ' + dd + ' 天，多日合并衔接' };
   }
 
   function render(q){
     var r = (q.csi / q.prev - 1) * 100;
     var cb = chainBase(q.prev, q.date);
     var dw = M.alpha_250 + M.beta_250 * r, wb = cb.wb + dw;
-    var sig = M.rmse_250 * Math.sqrt(Math.max(cb.gap, 0) + 1);
     var inT = tradingNow();
     document.getElementById('estVal').textContent = wb.toFixed(2);
     document.getElementById('estDelta').innerHTML =
-      '<span class="' + cls(dw) + '">较昨收推算 ' + fmt(dw,2,true) + ' pp</span>' +
-      '　<span class="muted" style="font-weight:400">±1σ ' + (wb - sig).toFixed(2) +
-      '~' + (wb + sig).toFixed(2) + '%</span>';
+      '<span class="' + cls(dw) + '">较昨收推算 ' + fmt(dw,2,true) + ' pp</span>';
     document.getElementById('estKv').innerHTML =
       kv('中证全指（实时 ' + q.t + '）', q.csi.toFixed(2)) +
       kv('较昨收 ' + q.prev.toFixed(2), '<span class="' + cls(r) + '">' + fmt(r,2,true) + '%</span>') +
       kv('上证指数（实时）', q.sh.toFixed(2)) +
       kv('基准官方维保（' + baseDate + '）', baseWb.toFixed(2) + '%') +
-      kv('缺口衔接', cb.gap === 0 ? '无（官方 T+1 已对齐）' :
-        (cb.gap === 1 ? cb.note :
-         '<span style="color:#c26a1a">' + cb.note + '</span>')) +
+      kv('缺口衔接', cb.gap === 0 ? '无（官方 T+1 已对齐）' : cb.note) +
       kv('推算模型', 'Δ维保 = ' + M.alpha_250.toFixed(4) + ' + ' + M.beta_250.toFixed(4) + ' × 涨跌幅') +
       kv('数据来源', '腾讯行情 qt.gtimg.cn' + (inT ? ' · 盘中自动刷新' : ''));
     var h = document.getElementById('estHint');
