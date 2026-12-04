@@ -380,53 +380,8 @@ function drawMain(){
   ]},true);
 }
 
-/* ---------- 图2 分布 ---------- */
-function drawDist(){
- var c=C('c_dist'); if(!c) return; var dd=DATA.dist;
- var labels=dd.bins.slice(0,-1).map(function(b,i){return b+'–'+dd.bins[i+1];});
- c.setOption({backgroundColor:'#fff',animation:false,
-  tooltip:{trigger:'axis',formatter:function(p){return p[0].axisValue+'%<br/>'+p[0].value+' 个交易日';}},
-  grid:{left:48,right:20,top:24,bottom:48},
-  xAxis:{type:'category',data:labels,axisLabel:{color:GREY,fontSize:10,rotate:45},
-    axisLine:{lineStyle:{color:'#d8e0f0'}},axisTick:{show:false}},
-  yAxis:{type:'value',name:'交易日数',axisLabel:{color:GREY},splitLine:{lineStyle:{color:'#eef1f8'}}},
-  series:[{type:'bar',data:dd.counts,itemStyle:{color:'#7b8fd6',borderRadius:[3,3,0,0]},
-    markLine:{silent:true,symbol:'none',data:[
-      {xAxis:labels.reduce(function(a,l,i){var lo=parseFloat(l);return (lo<=K.wb&&parseFloat(l.split('–')[1])>K.wb)?i:a;},0),
-       label:{formatter:'当前 '+K.wb.toFixed(2),color:RED},lineStyle:{color:RED,width:2}},
-      {xAxis:labels.reduce(function(a,l,i){var lo=parseFloat(l);return (lo<=K.mean_all&&parseFloat(l.split('–')[1])>K.mean_all)?i:a;},0),
-       label:{formatter:'均值 '+K.mean_all.toFixed(1),color:BLUE},lineStyle:{color:BLUE,type:'dashed'}}]}}]});
-}
 
-/* ---------- 图3 散点 + 回归线 ---------- */
-function drawScatter(){
- var c=C('c_scatter'); if(!c) return; var sc=DATA.scatter;
- var pts=sc.ret.map(function(x,i){return [x,sc.dwb[i]];});
- var line=[[sc.xmin,sc.alpha+sc.beta*sc.xmin],[sc.xmax,sc.alpha+sc.beta*sc.xmax]];
- c.setOption({backgroundColor:'#fff',animation:false,
-  tooltip:{trigger:'item',formatter:function(p){return '指数 '+Number(p.value[0]).toFixed(2)+'%<br/>Δ维保 '+Number(p.value[1]).toFixed(2)+'pp';}},
-  grid:{left:52,right:20,top:26,bottom:46},
-  xAxis:{type:'value',name:'指数日涨跌 %',axisLabel:{color:GREY},splitLine:{lineStyle:{color:'#eef1f8'}}},
-  yAxis:{type:'value',name:'Δ维保 pp',axisLabel:{color:GREY},splitLine:{lineStyle:{color:'#eef1f8'}}},
-  series:[{type:'scatter',data:pts,symbolSize:6,itemStyle:{color:'rgba(63,86,196,.55)'}},
-   {type:'line',data:line,showSymbol:false,lineStyle:{color:RED,width:2},
-    tooltip:{show:false}}]});
-}
 
-/* ---------- 图4 滚动相关 / beta ---------- */
-function drawRoll(){
- var c=C('c_roll'); if(!c) return;
- c.setOption({backgroundColor:'#fff',animation:false,
-  tooltip:{trigger:'axis'},legend:{data:['60日滚动相关','60日滚动β'],top:4,textStyle:{color:'#5b6785'}},
-  grid:baseGrid(),xAxis:axisDate(),
-  yAxis:[{type:'value',name:'相关系数',min:0.8,max:1,axisLabel:{color:GREY},splitLine:{lineStyle:{color:'#eef1f8'}}},
-         {type:'value',name:'β (pp/1%)',min:1.5,max:4,axisLabel:{color:GREY},splitLine:{show:false}}],
-  dataZoom:[{type:'inside'},dz()],
-  series:[{name:'60日滚动相关',type:'line',data:S.roll_corr,showSymbol:false,
-    lineStyle:{color:BLUE,width:1.4},itemStyle:{color:BLUE}},
-   {name:'60日滚动β',type:'line',data:S.roll_beta,yAxisIndex:1,showSymbol:false,
-    lineStyle:{color:ORANGE,width:1.4},itemStyle:{color:ORANGE}}]});
-}
 
 /* ---------- 图5 阈值事件 ---------- */
 function drawEvents(){
@@ -585,7 +540,7 @@ document.getElementById('footLine').textContent='生成于 '+DATA.meta.generated
  ' ｜ 官方值 '+K.official_date+(E?(' ｜ 盘后行情 '+E.date):'')+' ｜ 本页为内部研究工具，不构成投资建议';
 
 /* ---------- 初始化全部图表 ---------- */
-drawMain();drawDist();drawScatter();drawRoll();drawEvents();drawThresh();drawQuant();drawBal();drawWidth();
+drawMain();drawEvents();drawThresh();drawQuant();drawBal();drawWidth();
 window.addEventListener('resize',function(){Object.keys(charts).forEach(function(k){charts[k].resize();});});
 </script>
 

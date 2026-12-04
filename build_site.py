@@ -76,6 +76,19 @@ m3 = re.search(r'  <div class="card"><h3>核心结论</h3>.*?id="notes"></div></
 assert m3, "核心结论卡未找到"
 out = out.replace(m3.group(0), "")
 
+# 3.8) 清除失去容器的死代码：drawRoll / drawDist / drawScatter 函数及初始化调用
+m4 = re.search(r'\n/\* -+ 图4 滚动相关 / beta -+ \*/\nfunction drawRoll\(\)\{.*?\n\}\n', out, re.S)
+assert m4, "drawRoll 函数未找到"
+out = out.replace(m4.group(0), "\n")
+m5 = re.search(r'\n/\* -+ 图2[^*]*\*/\nfunction drawDist\(\)\{.*?\n\}\n', out, re.S)
+if m5:
+    out = out.replace(m5.group(0), "\n")
+m6 = re.search(r'\n/\* -+ 图3[^*]*\*/\nfunction drawScatter\(\)\{.*?\n\}\n', out, re.S)
+if m6:
+    out = out.replace(m6.group(0), "\n")
+out = out.replace("drawMain();drawDist();drawScatter();drawRoll();drawEvents();",
+                  "drawMain();drawEvents();")
+
 # 4) 注入盘中实时模块（官方缺口自动衔接版）
 LIVE = r"""
 <script>
