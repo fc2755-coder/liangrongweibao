@@ -63,11 +63,11 @@ out = re.sub(r"<!--pnid:[^>]*-->", "", out)
 
 # 3.5) 命名统一：主标题 + 左「实时推算维持担保比例」/ 右「官网公布平均维持担保比例」
 TITLES = [
-    ("<title>两融维持担保比例 · 杠杆账户风险与指数前瞻</title>", "<title>两融维保比例跟踪看板</title>"),
-    ("<h1>融资融券 · 两融维持担保比例与市场走势</h1>", "<h1>两融维保比例跟踪看板</h1>"),
-    ("<h3>盘后推算维持担保比例", "<h3>实时推算维持担保比例"),
+    ("<title>两融维持担保比例 · 杠杆账户风险与指数前瞻</title>", "<title>两融维保比例与市场走势看板</title>"),
+    ("<h1>融资融券 · 两融维持担保比例与市场走势</h1>", "<h1>两融维保比例与市场走势看板</h1>"),
+    ("<h3>盘后推算维持担保比例", "<h3>全市场两融平均维持担保比例（实时推算）"),
     ('<h3>最新平均维持担保比例 <span class="tag">官网公布值</span>',
-     '<h3>官网公布平均维持担保比例 <span class="tag">官网公布值</span>'),
+     '<h3>全市场两融平均维持担保比例（官方公布） <span class="tag">官方公布值</span>'),
     ("'盘后推算 '+E.date):'无盘后推算'", "'实时推算 '+E.date):'无实时推算'"),
     ("'弹性模型推算 · 官方值待 T+1 发布'", "'实时推算 · 官方值待 T+1 发布'"),
     ("/* ---------- 盘后推算（可交互） ---------- */",
@@ -161,27 +161,86 @@ out = out.replace(m9.group(0),
 out = out.replace("<div><b>数据源</b>中证数据（账户加权发布值）· iFinD EDB S016720337 · 橘子 juzi 000985.CSI</div>",
                   "<div><b>数据源</b>中证数据 · 同花顺 iFinD</div>")
 
+# 3.11) 2026-12-06 改版：卡片行重排 + 面板合并 + footer 删除
+# a) 页头副标题去掉（官方值 T-1）
+out = out.replace("'（官方值 T-1）｜样本区间 ", "'｜样本区间 ")
+
+# b) 右卡：hint 改同花顺公布值；Kv 行重排
+out = out.replace("'官网公布值（'+K.official_date+'）· 账户加权'", "'同花顺公布值'")
+out = out.replace("全样本分位 '+K.pct_all.toFixed(1)+'%</span>'", "2015年7月以来分位 '+K.pct_all.toFixed(1)+'%</span>'")
+_old_offkv = """ kv('指数较前一交易日', '<span class="'+cls(K.ret)+'">'+fmt(K.ret,2,true)+'%</span>')+
+ kv('比例较期间均值', '<span class="'+cls(K.vs_mean)+'">'+fmt(K.vs_mean,2,true)+' pp</span>')+
+ kv('距 290% 过热线', K.to_290.toFixed(2)+' pp')+
+ kv('距 230% 底部线', K.to_230.toFixed(2)+' pp')+
+ kv('全样本分位 / 2018起分位', K.pct_all.toFixed(1)+'% / '+K.pct_2018.toFixed(1)+'%')+
+ kv('数据状态', '<span class="tag">已对齐 T-1</span>');"""
+_new_offkv = """ kv('中证全指当日涨跌幅', '<span class="'+cls(K.ret)+'">'+fmt(K.ret,2,true)+'%</span>')+
+ kv('2015年7月以来历史分位数', K.pct_all.toFixed(1)+'%');"""
+assert _old_offkv in out, "offKv 块未找到"
+out = out.replace(_old_offkv, _new_offkv)
+
+# c) estModel 行（HTML + JS）删除
+out = out.replace('\n      <span class="muted" id="estModel" style="font-size:11px"></span>', "")
+out = out.replace(" document.getElementById('estModel').textContent=M.formula+'　R²='+M.r2_250.toFixed(4);\n", "")
+
+# d) 页签减为 4 个
+out = out.replace("['总览','阈值信号','前瞻检验','资金面联动','最近明细','口径与来源']",
+                  "['总览','阈值信号','前瞻检验','资金面联动']")
+
+# e) 总览删「分阶段区间统计」卡
+mst = re.search(r'  <div class="card"><h3>分阶段区间统计</h3>.*?id="t_stats"></div></div>\n', out, re.S)
+assert mst, "分阶段区间统计卡未找到"
+out = out.replace(mst.group(0), "")
+
+# f) p4（最近明细）/ p5（口径与来源）内容移入 p0 末尾，面板壳删除
+i0 = out.find('<div class="panel on" id="p0">')
+i1 = out.find('<div class="panel" id="p1">')
+i4 = out.find('<div class="panel" id="p4">')
+i5 = out.find('<div class="panel" id="p5">')
+ifoot = out.find('<div class="footer">')
+assert 0 < i0 < i1 < i4 < i5 < ifoot, "面板边界异常"
+seg0 = out[i0:i1]
+seg4 = out[i4:i5]
+seg5 = out[i5:ifoot]
+inner4 = seg4[seg4.find('>') + 1:seg4.rfind('</div>')]
+inner5 = seg5[seg5.find('>') + 1:seg5.rfind('</div>')]
+out = out.replace(seg4, "").replace(seg5, "")
+at = seg0.rfind('</div>')
+out = out.replace(seg0, seg0[:at] + inner4.rstrip() + '\n' + inner5.rstrip() + '\n  ' + seg0[at:])
+
+# g) footer 整块删除（保留 wrap 收尾 </div>）
+jf = out.find('<div class="footer">')
+assert jf > 0, "footer 未找到"
+jscript = out.find('<script>', jf)
+segf = out[jf:jscript]
+assert segf.endswith('</div>\n\n'), "footer 尾部结构异常"
+out = out[:jf] + '</div>\n\n' + out[jscript:]
+
+# h) footLine 顶层渲染语句删除（容器已删，防 null 崩溃）
+mf = re.search(r"document\.getElementById\('footLine'\)\.textContent=.*?';\n", out, re.S)
+assert mf, "footLine 渲染语句未找到"
+out = out.replace(mf.group(0), "")
+
+# i) t_stats 顶层渲染语句删除（分阶段区间统计卡已删）
+mt = re.search(r"document\.getElementById\('t_stats'\)\.innerHTML=tbl\(.*?s\.corr_level\.toFixed\(3\),s\.corr_change\.toFixed\(4\)\];\}\)\);\n", out, re.S)
+assert mt, "t_stats 渲染语句未找到"
+out = out.replace(mt.group(0), "")
+
 # 4) 注入盘中实时模块（官方缺口自动衔接版）
 LIVE = r"""
 <script>
 /* ===== 盘中实时推算 · 官方缺口自动衔接 · 数据源 腾讯行情 qt.gtimg.cn（script 标签直连） ===== */
 (function(){
-  var M = DATA.model, S = DATA.series;
+  var M = DATA.model, S = DATA.series, K = DATA.kpi;
   var N = S.dates.length;
   var baseWb = S.wb[N-1], baseDate = S.dates[N-1];
-  var stat = document.createElement('div');
-  stat.style.cssText = 'font-size:12px;margin-top:10px;font-weight:700;color:#5b6785';
-  var estModel = document.getElementById('estModel');
-  if (estModel) estModel.parentNode.appendChild(stat);
 
   function bjt(){ var d = new Date();
     return new Date(d.getTime() + (d.getTimezoneOffset() + 480) * 60000); }
   function tradingNow(){ var d = bjt(), t = d.getHours()*60 + d.getMinutes();
     return d.getDay() >= 1 && d.getDay() <= 5 && t >= 9*60+15 && t <= 15*60+10; }
 
-  function setStat(txt, live){ stat.innerHTML = (live ?
-      '<span style="color:#0a9d58">● 实时</span> ' :
-      '<span style="color:#8792a8">○ 行情</span> ') + txt; }
+  function setStat(){}
 
   /* 官方基准缺口衔接：
      - 昨收 == 内嵌序列最新收盘 → 官方基准即昨收（T+1 已对齐），无缺口；
@@ -211,19 +270,20 @@ LIVE = r"""
       '<span class="' + cls(dw) + '">较昨收推算 ' + fmt(dw,2,true) + ' pp</span>';
     document.getElementById('estKv').innerHTML =
       kv('中证全指（实时 ' + q.t + '）', q.csi.toFixed(2)) +
-      kv('较昨收 ' + q.prev.toFixed(2), '<span class="' + cls(r) + '">' + fmt(r,2,true) + '%</span>') +
-      kv('上证指数（实时）', q.sh.toFixed(2)) +
+      kv('中证全指实时涨跌幅', '<span class="' + cls(r) + '">' + fmt(r,2,true) + '%</span>') +
       kv('基准官方维保（' + baseDate + '）', baseWb.toFixed(2) + '%') +
-      kv('缺口衔接', cb.gap === 0 ? '无（官方 T+1 已对齐）' : cb.note) +
-      kv('推算模型', 'Δ维保 = ' + M.alpha_250.toFixed(4) + ' + ' + M.beta_250.toFixed(4) + ' × 涨跌幅') +
-      kv('数据来源', '腾讯行情 qt.gtimg.cn' + (inT ? ' · 盘中自动刷新' : ''));
+      kv('比例较期间均值', '<span class="' + cls(K.vs_mean) + '">' + fmt(K.vs_mean,2,true) + ' pp</span>') +
+      kv('距 290% 过热线', K.to_290.toFixed(2) + ' pp') +
+      kv('距 230% 底部线', K.to_230.toFixed(2) + ' pp') +
+      kv('推算模型', 'Δ市场两融平均维持担保比例(%) = ' + M.alpha_250.toFixed(4) + ' + ' + M.beta_250.toFixed(4) + ' × 中证全指日涨跌幅(%)') +
+      kv('数据来源', '腾讯行情 https://qt.gtimg.cn/q=sh000985,sh000001');
     var h = document.getElementById('estHint');
     if (h) h.textContent = (inT ? '盘中实时推算' : '实时行情推算') +
       ' · 官方值待 T+1 发布' + (cb.gap > 1 ? ' · 官方数据滞后' : '');
     document.getElementById('hdrSub').textContent =
-      '数据截至 ' + baseDate + '（官方值 T-1）｜样本区间 ' + S.dates[0] + ' ~ ' + baseDate +
+      '数据截至 ' + baseDate + '｜样本区间 ' + S.dates[0] + ' ~ ' + baseDate +
       '｜' + N.toLocaleString() + ' 个交易日｜实时推算 ' + q.date;
-    setStat(q.t + ' · 中证全指 ' + q.csi.toFixed(2) + '（' + fmt(r,2,true) + '%）· 每15秒刷新', inT);
+    setStat();
   }
 
   function live(){
