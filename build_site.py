@@ -168,7 +168,7 @@ out = out.replace("<div><b>数据源</b>中证数据（账户加权发布值）�
 out = out.replace("'（官方值 T-1）｜样本区间 ", "'｜样本区间 ")
 
 # b) 右卡：hint 改同花顺公布值；Kv 行重排
-out = out.replace("'官网公布值（'+K.official_date+'）· 账户加权'", "'同花顺公布值'")
+out = out.replace("'官网公布值（'+K.official_date+'）· 账户加权'", "'官方公布值 · 收盘值 · 非实时'")
 out = out.replace("全样本分位 '+K.pct_all.toFixed(1)+'%</span>'", "2015年7月以来分位 '+K.pct_all.toFixed(1)+'%</span>'")
 _old_offkv = """ kv('指数较前一交易日', '<span class="'+cls(K.ret)+'">'+fmt(K.ret,2,true)+'%</span>')+
  kv('比例较期间均值', '<span class="'+cls(K.vs_mean)+'">'+fmt(K.vs_mean,2,true)+' pp</span>')+
@@ -237,9 +237,9 @@ _new_hdr = """ '实时推算 '+(E?E.date:'—')+'｜样本区间 '+K.first_date+
 assert _old_hdr in out, "静态 hdrSub 未找到"
 out = out.replace(_old_hdr, _new_hdr)
 
-# b) 右卡 delta：改为「较官方值当日收盘推算」
+# b) 右卡 delta：日期前置，标明是哪一天的变动
 _old_od = """'<span class="'+cls(K.dwb)+'">较前一交易日 '+fmt(K.dwb,2,true)+' pp</span>'"""
-_new_od = """'<span class="'+cls(K.dwb)+'">较'+K.official_date+'收盘推算 '+fmt(K.dwb,2,true)+' pp</span>'"""
+_new_od = """'<span class="'+cls(K.dwb)+'">'+K.official_date+' 较前一交易日收盘 '+fmt(K.dwb,2,true)+' pp</span>'"""
 assert _old_od in out, "offDelta 未找到"
 out = out.replace(_old_od, _new_od)
 
@@ -309,10 +309,10 @@ LIVE = r"""
       kv('中证全指实时涨跌幅', '<span class="' + cls(r) + '">' + fmt(r,2,true) + '%</span>') +
       kv('前一交易日两融维持担保比例', baseWb.toFixed(2) + '%') +
       kv('维保比例较2015年以来历史均值', '<span class="' + cls(K.vs_mean) + '">' + fmt(K.vs_mean,2,true) + ' pp</span>') +
-      kv('距 290% 过热线', '低' + K.to_290.toFixed(2) + ' pp') +
-      kv('距 230% 底部线', '高' + K.to_230.toFixed(2) + ' pp') +
+      kv('距 290% 过热线', '<span style="color:#d93025;font-weight:700">低' + K.to_290.toFixed(2) + ' pp</span>') +
+      kv('距 230% 底部线', '<span style="color:#d93025;font-weight:700">高' + K.to_230.toFixed(2) + ' pp</span>') +
       kv('推算模型', 'Δ市场两融平均维持担保比例(%) = ' + M.alpha_250.toFixed(4) + ' + ' + M.beta_250.toFixed(4) + ' × 中证全指日涨跌幅(%)') +
-      kv('数据来源', '腾讯行情 https://qt.gtimg.cn/q=sh000985,sh000001');
+      kv('数据来源', '中证数据 · 同花顺 · 腾讯行情 https://qt.gtimg.cn/q=sh000985,sh000001');
     var h = document.getElementById('estHint');
     if (h) h.textContent = (inT ? '盘中实时推算' : '实时行情推算') +
       ' · 官方值待 T+1 发布' + (cb.gap > 1 ? ' · 官方数据滞后' : '');
