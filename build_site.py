@@ -253,6 +253,46 @@ _new_lab = """'<div class="mini"><div class="lab" style="display:inline-block;ba
 assert _old_lab in out, "mini4 lab 未找到"
 out = out.replace(_old_lab, _new_lab)
 
+# e) 总览主图标题与图例：去掉双轴表述
+out = out.replace("比例 × 中证全指（双轴，刻度各自独立）", "全市场两融维保比例与中证全指走势对比")
+out = out.replace("红＝平均维持担保比例（左轴）；蓝＝中证全指 000985.CSI（右轴）。阴影为 290/230 阈值区，可缩放。",
+                  "红＝全市场两融维保比例；蓝＝中证全指 000985.CSI。阴影为 290/230 阈值区，可缩放。")
+
+# f) 主图：删 20 日均线；红/绿加深
+out = out.replace("legend:{data:['维持担保比例','中证全指','20日均线'],top:4,",
+                  "legend:{data:['维持担保比例','中证全指'],top:4,")
+_m20 = re.search(r",\n   \{name:'20日均线'.*?itemStyle:\{color:'#9aa8d8'\}\}\n  \]\},true\);", out, re.S)
+assert _m20, "20日均线 series 未找到"
+out = out.replace(_m20.group(0), "\n  ]},true);")
+_old_red = """   {name:'维持担保比例',type:'line',data:S.wb,yAxisIndex:0,showSymbol:false,sampling:'lttb',
+    lineStyle:{color:RED,width:1.6},itemStyle:{color:RED},"""
+_new_red = """   {name:'维持担保比例',type:'line',data:S.wb,yAxisIndex:0,showSymbol:false,sampling:'lttb',
+    lineStyle:{color:'#b91c1c',width:1.8},itemStyle:{color:'#b91c1c'},"""
+assert _old_red in out, "主图红线未找到"
+out = out.replace(_old_red, _new_red)
+out = out.replace("{yAxis:230,label:{formatter:'230 底部',color:GREEN},lineStyle:{color:GREEN,type:'dashed'}}]:[];",
+                  "{yAxis:230,label:{formatter:'230 底部',color:'#087a44'},lineStyle:{color:'#087a44',type:'dashed'}}]:[];")
+out = out.replace("{yAxis:210},{yAxis:230,itemStyle:{color:'rgba(10,157,88,.07)'}}", "{yAxis:210},{yAxis:230,itemStyle:{color:'rgba(8,122,68,.12)'}}")
+
+# g) mini4 移入右卡空白区（2×2）；迷你卡改浅描边
+_old_m4 = """<table class="kv" id="offKv"></table>
+  </div>
+</div>
+
+<div class="grid4" id="mini4"></div>"""
+_new_m4 = """<table class="kv" id="offKv"></table>
+    <div class="grid4" id="mini4" style="grid-template-columns:1fr 1fr;margin-top:14px"></div>
+  </div>
+</div>"""
+assert _old_m4 in out, "mini4 容器未找到"
+out = out.replace(_old_m4, _new_m4)
+out = out.replace("""'<div class="mini"><div class="lab" style=""",
+                  """'<div class="mini" style="border:1px solid #eef1f8;box-shadow:none"><div class="lab" style=""")
+
+# h) 「pp」→「个百分点」（距 290/230 两行）
+out = out.replace("低' + K.to_290.toFixed(2) + ' pp</span>'", "低' + K.to_290.toFixed(2) + '个百分点</span>'")
+out = out.replace("高' + K.to_230.toFixed(2) + ' pp</span>'", "高' + K.to_230.toFixed(2) + '个百分点</span>'")
+
 # c) 情景输入 recalc() 的标签与新口径对齐
 _old_rc = """ document.getElementById('estDelta').innerHTML='<span class="'+cls(dw)+'">较基准 '+fmt(dw,2,true)+' pp</span>'+
    '';
@@ -319,8 +359,8 @@ LIVE = r"""
       kv('中证全指实时涨跌幅', '<span class="' + cls(r) + '">' + fmt(r,2,true) + '%</span>') +
       kv('前一交易日两融维持担保比例', baseWb.toFixed(2) + '%') +
       kv('维保比例较2015年以来历史均值', '<span class="' + cls(K.vs_mean) + '">' + fmt(K.vs_mean,2,true) + ' pp</span>') +
-      kv('距 290% 过热线', '<span style="color:#d93025;font-weight:700">低' + K.to_290.toFixed(2) + ' pp</span>') +
-      kv('距 230% 底部线', '<span style="color:#d93025;font-weight:700">高' + K.to_230.toFixed(2) + ' pp</span>') +
+      kv('距 290% 过热线', '<span style="color:#d93025;font-weight:700">低' + K.to_290.toFixed(2) + '个百分点</span>') +
+      kv('距 230% 底部线', '<span style="color:#d93025;font-weight:700">高' + K.to_230.toFixed(2) + '个百分点</span>') +
       kv('推算模型', 'Δ市场两融平均维持担保比例(%) = ' + M.alpha_250.toFixed(4) + ' + ' + M.beta_250.toFixed(4) + ' × 中证全指日涨跌幅(%)') +
       kv('数据来源', '中证数据 · 同花顺 · 腾讯行情 https://qt.gtimg.cn/q=sh000985,sh000001');
     var h = document.getElementById('estHint');

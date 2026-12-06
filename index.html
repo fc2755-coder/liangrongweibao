@@ -109,17 +109,16 @@ table.t td.txt{text-align:left;white-space:normal;line-height:1.5}
     <div class="big-num"><span id="offVal">—</span><small>%</small></div>
     <div class="delta" id="offDelta"></div>
     <table class="kv" id="offKv"></table>
+    <div class="grid4" id="mini4" style="grid-template-columns:1fr 1fr;margin-top:14px"></div>
   </div>
 </div>
-
-<div class="grid4" id="mini4"></div>
 
 <div class="tabs" id="tabs"></div>
 
 <div class="panel on" id="p0">
   <div class="card">
-    <h3>比例 × 中证全指（双轴，刻度各自独立）</h3>
-    <div class="hint">红＝平均维持担保比例（左轴）；蓝＝中证全指 000985.CSI（右轴）。阴影为 290/230 阈值区，可缩放。</div>
+    <h3>全市场两融维保比例与中证全指走势对比</h3>
+    <div class="hint">红＝全市场两融维保比例；蓝＝中证全指 000985.CSI。阴影为 290/230 阈值区，可缩放。</div>
     <div class="ctrl" id="rangeCtrl"></div>
     <div class="chart tall" id="c_main"></div>
   </div>
@@ -273,7 +272,7 @@ document.getElementById('mini4').innerHTML = [
  ['期间最高',K.max.toFixed(2)+'%',K.max_date],
  ['期间最低',K.min.toFixed(2)+'%',K.min_date],
  ['日变化相关性',K.corr_change.toFixed(4),'Δ维保 vs 指数日收益']
-].map(function(x,i){return '<div class="mini"><div class="lab" style="display:inline-block;background:#2f47a8;color:#fff;font-size:13px;font-weight:600;padding:3px 12px;border-radius:8px">'+x[0]+'</div><div class="val" '+
+].map(function(x,i){return '<div class="mini" style="border:1px solid #eef1f8;box-shadow:none"><div class="lab" style="display:inline-block;background:#2f47a8;color:#fff;font-size:13px;font-weight:600;padding:3px 12px;border-radius:8px">'+x[0]+'</div><div class="val" '+
   (i===1?'style="color:#d92b2b"':(i===2?'style="color:#0a9d58"':''))+'>'+x[1]+'</div><div class="ext">'+x[2]+'</div></div>';}).join('');
 
 /* ---------- 实时推算（可交互情景假设） ---------- */
@@ -322,15 +321,15 @@ function setRange(n,btn){ RANGE=n; document.querySelectorAll('#rangeCtrl button'
 function drawMain(){
  var c=C('c_main'); if(!c) return;
  var ml=showTh?[{yAxis:290,label:{formatter:'290 过热',color:ORANGE},lineStyle:{color:ORANGE,type:'dashed'}},
-                {yAxis:230,label:{formatter:'230 底部',color:GREEN},lineStyle:{color:GREEN,type:'dashed'}}]:[];
+                {yAxis:230,label:{formatter:'230 底部',color:'#087a44'},lineStyle:{color:'#087a44',type:'dashed'}}]:[];
  var areas=showTh?[[{yAxis:290,itemStyle:{color:'rgba(224,138,30,.07)'}},{yAxis:310}],
-                   [{yAxis:210},{yAxis:230,itemStyle:{color:'rgba(10,157,88,.07)'}}]]:[];
+                   [{yAxis:210},{yAxis:230,itemStyle:{color:'rgba(8,122,68,.12)'}}]]:[];
  c.setOption({
   backgroundColor:'#fff', animation:false,
   tooltip:{trigger:'axis',axisPointer:{type:'cross'},formatter:function(ps){
     var s='<b>'+ps[0].axisValue+'</b>';ps.forEach(function(p){
       s+='<br/>'+p.marker+p.seriesName+' '+(p.value===null?'—':Number(p.value).toFixed(2));});return s;}},
-  legend:{data:['维持担保比例','中证全指','20日均线'],top:4,textStyle:{color:'#5b6785'}},
+  legend:{data:['维持担保比例','中证全指'],top:4,textStyle:{color:'#5b6785'}},
   grid:baseGrid(),
   xAxis:axisDate(),
   yAxis:[{type:'value',name:'维保比例 %',min:205,max:315,axisLabel:{color:GREY,formatter:'{value}'},
@@ -341,13 +340,11 @@ function drawMain(){
             dz({height:18,bottom:12,start:RANGE?Math.max(0,(1-RANGE/S.dates.length)*100):0,end:100})],
   series:[
    {name:'维持担保比例',type:'line',data:S.wb,yAxisIndex:0,showSymbol:false,sampling:'lttb',
-    lineStyle:{color:RED,width:1.6},itemStyle:{color:RED},
+    lineStyle:{color:'#b91c1c',width:1.8},itemStyle:{color:'#b91c1c'},
     markLine:{silent:true,symbol:'none',data:ml},
     markArea:{silent:true,data:areas}},
    {name:'中证全指',type:'line',data:S.csi,yAxisIndex:1,showSymbol:false,sampling:'lttb',
-    lineStyle:{color:BLUE,width:1.4},itemStyle:{color:BLUE}},
-   {name:'20日均线',type:'line',data:S.ma20,yAxisIndex:0,showSymbol:false,
-    lineStyle:{color:'#9aa8d8',width:1,type:'dotted'},itemStyle:{color:'#9aa8d8'}}
+    lineStyle:{color:BLUE,width:1.4},itemStyle:{color:BLUE}}
   ]},true);
 }
 
@@ -545,8 +542,8 @@ window.addEventListener('resize',function(){Object.keys(charts).forEach(function
       kv('中证全指实时涨跌幅', '<span class="' + cls(r) + '">' + fmt(r,2,true) + '%</span>') +
       kv('前一交易日两融维持担保比例', baseWb.toFixed(2) + '%') +
       kv('维保比例较2015年以来历史均值', '<span class="' + cls(K.vs_mean) + '">' + fmt(K.vs_mean,2,true) + ' pp</span>') +
-      kv('距 290% 过热线', '<span style="color:#d93025;font-weight:700">低' + K.to_290.toFixed(2) + ' pp</span>') +
-      kv('距 230% 底部线', '<span style="color:#d93025;font-weight:700">高' + K.to_230.toFixed(2) + ' pp</span>') +
+      kv('距 290% 过热线', '<span style="color:#d93025;font-weight:700">低' + K.to_290.toFixed(2) + '个百分点</span>') +
+      kv('距 230% 底部线', '<span style="color:#d93025;font-weight:700">高' + K.to_230.toFixed(2) + '个百分点</span>') +
       kv('推算模型', 'Δ市场两融平均维持担保比例(%) = ' + M.alpha_250.toFixed(4) + ' + ' + M.beta_250.toFixed(4) + ' × 中证全指日涨跌幅(%)') +
       kv('数据来源', '中证数据 · 同花顺 · 腾讯行情 https://qt.gtimg.cn/q=sh000985,sh000001');
     var h = document.getElementById('estHint');
