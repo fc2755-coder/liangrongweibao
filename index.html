@@ -268,10 +268,10 @@ document.getElementById('offKv').innerHTML =
  kv('分位值', K.pct_all.toFixed(1)+'%');
 function kv(a,b){ return '<tr><td>'+a+'</td><td>'+b+'</td></tr>'; }
 document.getElementById('mini4').innerHTML = [
- ['期间均值',K.mean_all.toFixed(2)+'%','2015-07-29 起全样本'],
- ['期间最高',K.max.toFixed(2)+'%',K.max_date],
- ['期间最低',K.min.toFixed(2)+'%',K.min_date],
- ['日变化相关性',K.corr_change.toFixed(4),'Δ维保 vs 指数日收益']
+ ['期间均值',K.mean_all.toFixed(2)+'%','2015/7/29至最新收盘日'],
+ ['期间最高值',K.max.toFixed(2)+'%',K.max_date],
+ ['期间最低值',K.min.toFixed(2)+'%',K.min_date],
+ ['日变化相关性',K.corr_change.toFixed(4),'中证全指日收益率']
 ].map(function(x,i){return '<div class="mini" style="border:1px solid #eef1f8;box-shadow:none"><div class="lab" style="display:inline-block;background:#2f47a8;color:#fff;font-size:13px;font-weight:600;padding:3px 12px;border-radius:8px">'+x[0]+'</div><div class="val" '+
   (i===1?'style="color:#d92b2b"':(i===2?'style="color:#0a9d58"':''))+'>'+x[1]+'</div><div class="ext">'+x[2]+'</div></div>';}).join('');
 

@@ -289,6 +289,16 @@ out = out.replace(_old_m4, _new_m4)
 out = out.replace("""'<div class="mini"><div class="lab" style=""",
                   """'<div class="mini" style="border:1px solid #eef1f8;box-shadow:none"><div class="lab" style=""")
 
+# i) 迷你卡文案：区间说明/最高值/最低值/相关性副标
+out = out.replace("['期间均值',K.mean_all.toFixed(2)+'%','2015-07-29 起全样本']",
+                  "['期间均值',K.mean_all.toFixed(2)+'%','2015/7/29至最新收盘日']")
+out = out.replace("['期间最高',K.max.toFixed(2)+'%',K.max_date]",
+                  "['期间最高值',K.max.toFixed(2)+'%',K.max_date]")
+out = out.replace("['期间最低',K.min.toFixed(2)+'%',K.min_date]",
+                  "['期间最低值',K.min.toFixed(2)+'%',K.min_date]")
+out = out.replace("['日变化相关性',K.corr_change.toFixed(4),'Δ维保 vs 指数日收益']",
+                  "['日变化相关性',K.corr_change.toFixed(4),'中证全指日收益率']")
+
 # h) 「pp」→「个百分点」（距 290/230 两行）
 out = out.replace("低' + K.to_290.toFixed(2) + ' pp</span>'", "低' + K.to_290.toFixed(2) + '个百分点</span>'")
 out = out.replace("高' + K.to_230.toFixed(2) + ' pp</span>'", "高' + K.to_230.toFixed(2) + '个百分点</span>'")
