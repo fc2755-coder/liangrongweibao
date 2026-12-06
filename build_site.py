@@ -65,9 +65,10 @@ out = re.sub(r"<!--pnid:[^>]*-->", "", out)
 TITLES = [
     ("<title>两融维持担保比例 · 杠杆账户风险与指数前瞻</title>", "<title>两融维保比例与市场走势看板</title>"),
     ("<h1>融资融券 · 两融维持担保比例与市场走势</h1>", "<h1>两融维保比例与市场走势看板</h1>"),
-    ("<h3>盘后推算维持担保比例", "<h3>全市场两融平均维持担保比例（实时推算）"),
+    ("<h3>盘后推算维持担保比例", "<h3>全市场两融平均维持担保比例"),
+    ("模型推算 · 非官方发布值", "模型实时推算"),
     ('<h3>最新平均维持担保比例 <span class="tag">官网公布值</span>',
-     '<h3>全市场两融平均维持担保比例（官方公布） <span class="tag">官方公布值</span>'),
+     '<h3>全市场两融平均维持担保比例 <span class="tag">官方公布值</span>'),
     ("'盘后推算 '+E.date):'无盘后推算'", "'实时推算 '+E.date):'无实时推算'"),
     ("'弹性模型推算 · 官方值待 T+1 发布'", "'实时推算 · 官方值待 T+1 发布'"),
     ("/* ---------- 盘后推算（可交互） ---------- */",
@@ -226,6 +227,40 @@ mt = re.search(r"document\.getElementById\('t_stats'\)\.innerHTML=tbl\(.*?s\.cor
 assert mt, "t_stats 渲染语句未找到"
 out = out.replace(mt.group(0), "")
 
+# 3.12) 2026-12-06 二轮微调：副标题顺序 / 右卡 delta 日期化
+# a) 静态副标题：实时推算日期提前，去掉「数据截至」
+_old_hdr = """ '数据截至 '+K.official_date+'｜样本区间 '+K.first_date+' ~ '+K.official_date+
+ '｜'+K.n_days.toLocaleString()+' 个交易日｜'+(E?('实时推算 '+E.date):'无实时推算');"""
+_new_hdr = """ '实时推算 '+(E?E.date:'—')+'｜样本区间 '+K.first_date+' ~ '+K.official_date+
+ '｜'+K.n_days.toLocaleString()+' 个交易日';"""
+assert _old_hdr in out, "静态 hdrSub 未找到"
+out = out.replace(_old_hdr, _new_hdr)
+
+# b) 右卡 delta：改为「较官方值当日收盘推算」
+_old_od = """'<span class="'+cls(K.dwb)+'">较前一交易日 '+fmt(K.dwb,2,true)+' pp</span>'"""
+_new_od = """'<span class="'+cls(K.dwb)+'">较'+K.official_date+'收盘推算 '+fmt(K.dwb,2,true)+' pp</span>'"""
+assert _old_od in out, "offDelta 未找到"
+out = out.replace(_old_od, _new_od)
+
+# c) 情景输入 recalc() 的标签与新口径对齐
+_old_rc = """ document.getElementById('estDelta').innerHTML='<span class="'+cls(dw)+'">较基准 '+fmt(dw,2,true)+' pp</span>'+
+   '';
+ document.getElementById('estKv').innerHTML=
+   kv('中证全指（'+E.date+' 收盘）',v.toFixed(2))+
+   kv('较基准收盘 '+E.csi_prev_close.toFixed(2),'<span class="'+cls(r)+'">'+fmt(r,2,true)+'%</span>')+
+   kv('上证指数 / 沪深300',(E.sh_close?E.sh_close.toFixed(2):'—')+' / '+(E.hs300_close?E.hs300_close.toFixed(2):'—'))+
+   kv('基准官方维保（'+E.base_date+'）',E.base_wb.toFixed(2)+'%')+
+   kv('全样本 β 口径推算',(E.base_wb+M.alpha_all+M.beta_all*r).toFixed(2)+'%')+
+   
+   kv('行情时间',E.date+'（'+E.fetched_at+'）');"""
+_new_rc = """ document.getElementById('estDelta').innerHTML='<span class="'+cls(dw)+'">较昨日收盘推算 '+fmt(dw,2,true)+' pp</span>';
+ document.getElementById('estKv').innerHTML=
+   kv('中证全指（情景输入）',v.toFixed(2))+
+   kv('中证全指较昨收涨跌幅','<span class="'+cls(r)+'">'+fmt(r,2,true)+'%</span>')+
+   kv('前一交易日两融维持担保比例',E.base_wb.toFixed(2)+'%');"""
+assert _old_rc in out, "recalc 旧块未找到"
+out = out.replace(_old_rc, _new_rc)
+
 # 4) 注入盘中实时模块（官方缺口自动衔接版）
 LIVE = r"""
 <script>
@@ -267,22 +302,22 @@ LIVE = r"""
     var inT = tradingNow();
     document.getElementById('estVal').textContent = wb.toFixed(2);
     document.getElementById('estDelta').innerHTML =
-      '<span class="' + cls(dw) + '">较昨收推算 ' + fmt(dw,2,true) + ' pp</span>';
+      '<span class="' + cls(dw) + '">较昨日收盘推算 ' + fmt(dw,2,true) + ' pp</span>';
     document.getElementById('estKv').innerHTML =
       kv('中证全指（实时 ' + q.t + '）', q.csi.toFixed(2)) +
       kv('中证全指实时涨跌幅', '<span class="' + cls(r) + '">' + fmt(r,2,true) + '%</span>') +
-      kv('基准官方维保（' + baseDate + '）', baseWb.toFixed(2) + '%') +
-      kv('比例较期间均值', '<span class="' + cls(K.vs_mean) + '">' + fmt(K.vs_mean,2,true) + ' pp</span>') +
-      kv('距 290% 过热线', K.to_290.toFixed(2) + ' pp') +
-      kv('距 230% 底部线', K.to_230.toFixed(2) + ' pp') +
+      kv('前一交易日两融维持担保比例', baseWb.toFixed(2) + '%') +
+      kv('维保比例较15年以来历史均值', '<span class="' + cls(K.vs_mean) + '">' + fmt(K.vs_mean,2,true) + ' pp</span>') +
+      kv('距 290% 过热线', '低' + K.to_290.toFixed(2) + ' pp') +
+      kv('距 230% 底部线', '高' + K.to_230.toFixed(2) + ' pp') +
       kv('推算模型', 'Δ市场两融平均维持担保比例(%) = ' + M.alpha_250.toFixed(4) + ' + ' + M.beta_250.toFixed(4) + ' × 中证全指日涨跌幅(%)') +
       kv('数据来源', '腾讯行情 https://qt.gtimg.cn/q=sh000985,sh000001');
     var h = document.getElementById('estHint');
     if (h) h.textContent = (inT ? '盘中实时推算' : '实时行情推算') +
       ' · 官方值待 T+1 发布' + (cb.gap > 1 ? ' · 官方数据滞后' : '');
     document.getElementById('hdrSub').textContent =
-      '数据截至 ' + baseDate + '｜样本区间 ' + S.dates[0] + ' ~ ' + baseDate +
-      '｜' + N.toLocaleString() + ' 个交易日｜实时推算 ' + q.date;
+      '实时推算 ' + q.date + '｜样本区间 ' + S.dates[0] + ' ~ ' + baseDate +
+      '｜' + N.toLocaleString() + ' 个交易日';
     setStat();
   }
 
