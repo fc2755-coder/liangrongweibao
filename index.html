@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta content="width=device-width, initial-scale=1.0" name="viewport">
-<title>两融维保比例与市场走势看板</title>
+<title>两融维保比例与市场走势：监测看板（模型实时更新）</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;
@@ -85,7 +85,7 @@ table.t td.txt{text-align:left;white-space:normal;line-height:1.5}
 </head>
 <body>
 <div class="header"><div class="wrap">
-  <div><h1>两融维保比例与市场走势看板</h1>
+  <div><h1>两融维保比例与市场走势：监测看板（模型实时更新）</h1>
   <div class="sub" id="hdrSub"></div></div>
   <div class="badge" id="hdrBadge"></div>
 </div></div>
@@ -254,9 +254,8 @@ function axisDate(){ return {type:'category',data:S.dates,boundaryGap:false,
   axisTick:{show:false},splitLine:{show:false}}; }
 
 /* ---------- header / KPI ---------- */
-function fd(d){var p=d.split('-');return +p[0]+'/'+(+p[1])+'/'+(+p[2]);}
 document.getElementById('hdrSub').textContent =
- '实时更新 '+fd(K.first_date)+'-'+fd(E?E.date:K.official_date)+'，累计'+K.n_days+'个交易日';
+ '数据区间：'+fd(K.first_date)+'-'+fd(E?E.date:K.official_date)+'，累计'+K.n_days+'个交易日';
 document.getElementById('hdrBadge').textContent = '更新日期 '+meta_generated();
 function meta_generated(){ return DATA.meta.generated_at.slice(0,10); }
 document.getElementById('offHint').textContent = '官方公布值 · 收盘值 · 非实时';
@@ -551,7 +550,7 @@ window.addEventListener('resize',function(){Object.keys(charts).forEach(function
       ' · 官方值待 T+1 发布' + (cb.gap > 1 ? ' · 官方数据滞后' : '');
     function fd(d){var p=d.split('-');return +p[0]+'/'+(+p[1])+'/'+(+p[2]);}
     document.getElementById('hdrSub').textContent =
-      '实时更新 ' + fd(S.dates[0]) + '-' + fd(q.date) + '，累计' + N + '个交易日';
+      '数据区间：' + fd(S.dates[0]) + '-' + fd(q.date) + '，累计' + N + '个交易日';
     setStat();
   }
 

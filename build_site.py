@@ -65,8 +65,8 @@ out = re.sub(r"<!--pnid:[^>]*-->", "", out)
 
 # 3.5) 命名统一：主标题 + 左「实时推算维持担保比例」/ 右「官网公布平均维持担保比例」
 TITLES = [
-    ("<title>两融维持担保比例 · 杠杆账户风险与指数前瞻</title>", "<title>两融维保比例与市场走势看板</title>"),
-    ("<h1>融资融券 · 两融维持担保比例与市场走势</h1>", "<h1>两融维保比例与市场走势看板</h1>"),
+    ("<title>两融维持担保比例 · 杠杆账户风险与指数前瞻</title>", "<title>两融维保比例与市场走势：监测看板（模型实时更新）</title>"),
+    ("<h1>融资融券 · 两融维持担保比例与市场走势</h1>", "<h1>两融维保比例与市场走势：监测看板（模型实时更新）</h1>"),
     ("<h3>盘后推算维持担保比例", "<h3>全市场两融维保比例"),
     ("模型推算 · 非官方发布值",
      '<span class="tag warn" style="color:#d93025;font-size:15px;font-weight:700;padding:2px 10px">模型实时推算</span>'),
@@ -304,7 +304,7 @@ out = out.replace("['日变化相关性',K.corr_change.toFixed(4),'Δ维保 vs �
 # j) 页头副标题：实时更新 起止日期（斜杠无前导零），累计N个交易日（无千分位逗号）
 _old_hdr2 = """ '实时推算 '+(E?E.date:'—')+'｜样本区间 '+K.first_date+' ~ '+(E?E.date:K.official_date)+
  '｜'+K.n_days.toLocaleString()+' 个交易日';"""
-_new_hdr2 = """ '实时更新 '+fd(K.first_date)+'-'+fd(E?E.date:K.official_date)+'，累计'+K.n_days+'个交易日';"""
+_new_hdr2 = """ '数据区间：'+fd(K.first_date)+'-'+fd(E?E.date:K.official_date)+'，累计'+K.n_days+'个交易日';"""
 assert _old_hdr2 in out, "静态 hdrSub v2 未找到"
 out = out.replace(_old_hdr2, _new_hdr2)
 out = out.replace("""document.getElementById('hdrSub').textContent =
@@ -397,7 +397,7 @@ LIVE = r"""
       ' · 官方值待 T+1 发布' + (cb.gap > 1 ? ' · 官方数据滞后' : '');
     function fd(d){var p=d.split('-');return +p[0]+'/'+(+p[1])+'/'+(+p[2]);}
     document.getElementById('hdrSub').textContent =
-      '实时更新 ' + fd(S.dates[0]) + '-' + fd(q.date) + '，累计' + N + '个交易日';
+      '数据区间：' + fd(S.dates[0]) + '-' + fd(q.date) + '，累计' + N + '个交易日';
     setStat();
   }
 
