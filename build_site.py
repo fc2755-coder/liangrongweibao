@@ -49,6 +49,26 @@ for _n in _d.get("notes", []):
         _n["s"] = _n["s"].replace("融资余额 ", "融资融券余额 ", 1)
 io.open("data.js", "w", encoding="utf-8").write("var DATA = " + json.dumps(_d, ensure_ascii=False) + ";\n")
 
+# 1.2) echarts 瘦身：内嵌 ~1MB echarts 提取为外链 echarts.min.js（页面从 1MB 降到 30KB 级）
+_ech_done = False
+for _m in re.finditer(r'<script[^>]*>', html):
+    _q2 = html.find("</script>", _m.end())
+    if _q2 < 0:
+        continue
+    _blk = html[_m.end():_q2]
+    if "echarts" in _blk[:3000] and len(_blk) > 500000:
+        io.open("echarts.min.js", "w", encoding="utf-8", newline="").write(_blk + "\n")
+        html = html[:_m.start()] + '<script src="echarts.min.js"></script>' + html[_q2 + 9:]
+        _ech_done = True
+        break
+assert _ech_done, "echarts 内嵌块定位失败"
+
+# 1.3) 访问统计（发布应用规范，async 不阻塞渲染）
+_ANA = '<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>'
+if "workbuddy-analytics" not in html:
+    assert "</title>" in html, "</title> 未找到"
+    html = html.replace("</title>", "</title>\n" + _ANA, 1)
+
 # 2) 先在原始文本上完成锚点替换（依赖未清洗的属性做定位）：
 #    去掉 inject.js、去掉内嵌 DATA 行、在应用脚本前挂 data.js
 out = html
@@ -57,6 +77,13 @@ out = out.replace(m.group(0), "")
 out = out.replace(
     '<script data-page-node-id="4gP0F9SLT2q9fJdVC7ikZV" data-pnid-children="Hptee5hPkje9fSCotuxgjO">',
     '<script src="data.js"></script>\n<script>', 1)
+assert '<script src="data.js"></script>\n<script>' in out, "data.js 挂载点未找到"
+
+# 2.1) echarts 加载失败兜底：库缺失时用空实现顶住，保证数值/表格照常渲染（仅图表留空）
+_GUARD = ("if(typeof echarts==='undefined'){window.echarts={init:function(){"
+          "return{setOption:function(){},resize:function(){},dispose:function(){},on:function(){}};}};}")
+out = out.replace('<script src="data.js"></script>\n<script>',
+                  '<script src="data.js"></script>\n<script>' + _GUARD, 1)
 
 # 3) 清洗宿主属性
 out = re.sub(r'\s*data-page-node-id="[^"]*"', "", out)
@@ -215,7 +242,7 @@ out = out.replace(seg0, seg0[:at] + inner4.rstrip() + '\n' + inner5.rstrip() + '
 # g) footer 整块删除（保留 wrap 收尾 </div>）
 jf = out.find('<div class="footer">')
 assert jf > 0, "footer 未找到"
-jscript = out.find('<script>', jf)
+jscript = out.find('<script', jf)  # 兼容 <script src=...> 外链形态
 segf = out[jf:jscript]
 assert segf.endswith('</div>\n\n'), "footer 尾部结构异常"
 out = out[:jf] + '</div>\n\n' + out[jscript:]
