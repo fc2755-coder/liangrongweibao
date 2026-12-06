@@ -71,7 +71,7 @@ TITLES = [
     ("模型推算 · 非官方发布值",
      '<span class="tag warn" style="color:#d93025;font-size:15px;font-weight:700;padding:2px 10px">模型实时推算</span>'),
     ('<h3>最新平均维持担保比例 <span class="tag">官网公布值</span>',
-     '<h3>全市场两融维保比例 <span class="tag">官方公布值</span>'),
+     '<h3>全市场两融维保比例 <span class="tag" style="font-size:15px;font-weight:700;padding:2px 10px">官方公布值</span>'),
     ("'盘后推算 '+E.date):'无盘后推算'", "'实时推算 '+E.date):'无实时推算'"),
     ("'弹性模型推算 · 官方值待 T+1 发布'", "'实时推算 · 官方值待 T+1 发布'"),
     ("/* ---------- 盘后推算（可交互） ---------- */",
@@ -283,7 +283,7 @@ _old_m4 = """<table class="kv" id="offKv"></table>
 
 <div class="grid4" id="mini4"></div>"""
 _new_m4 = """<table class="kv" id="offKv"></table>
-    <div class="grid4" id="mini4" style="grid-template-columns:1fr 1fr;margin-top:14px"></div>
+    <div class="grid4" id="mini4" style="grid-template-columns:1fr 1fr;margin-top:30px"></div>
   </div>
 </div>"""
 assert _old_m4 in out, "mini4 容器未找到"
@@ -315,7 +315,7 @@ out = out.replace("低' + K.to_290.toFixed(2) + ' pp</span>'", "低' + K.to_290.
 out = out.replace("高' + K.to_230.toFixed(2) + ' pp</span>'", "高' + K.to_230.toFixed(2) + '个百分点</span>'")
 
 # k) 「融资余额」→「融资融券余额」（口径一致性：维保比例含融券）；明细表头「全样本分位」→「分位数」
-out = out.replace("维保比例 × 融资余额（沪深京三市）", "维保比例 × 融资融券余额（沪深京三市）")
+out = out.replace("维保比例 × 融资余额（沪深京三市）", "两融维保比例 VS 全市场融资融券余额")
 out = out.replace("左轴维保比例，右轴融资余额（亿元）。", "左轴维保比例，右轴融资融券余额（亿元）。")
 out = out.replace("legend:{data:['维持担保比例','融资余额'],top:4", "legend:{data:['维持担保比例','融资融券余额'],top:4")
 out = out.replace("name:'融资余额 亿'", "name:'融资融券余额 亿'")
