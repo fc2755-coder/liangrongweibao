@@ -254,6 +254,7 @@ function axisDate(){ return {type:'category',data:S.dates,boundaryGap:false,
   axisTick:{show:false},splitLine:{show:false}}; }
 
 /* ---------- header / KPI ---------- */
+function fd(d){var p=d.split('-');return +p[0]+'/'+(+p[1])+'/'+(+p[2]);}
 document.getElementById('hdrSub').textContent =
  '数据区间：'+fd(K.first_date)+'-'+fd(E?E.date:K.official_date)+'，累计'+K.n_days+'个交易日';
 document.getElementById('hdrBadge').textContent = '更新日期 '+meta_generated();
