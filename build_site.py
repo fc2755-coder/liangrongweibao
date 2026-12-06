@@ -299,7 +299,16 @@ out = out.replace("['期间最低',K.min.toFixed(2)+'%',K.min_date]",
 out = out.replace("['日变化相关性',K.corr_change.toFixed(4),'Δ维保 vs 指数日收益']",
                   "['日变化相关性',K.corr_change.toFixed(4),'中证全指日收益率']")
 
-# h) 「pp」→「个百分点」（距 290/230 两行）
+# j) 页头副标题：实时更新 起止日期（斜杠无前导零），累计N个交易日（无千分位逗号）
+_old_hdr2 = """ '实时推算 '+(E?E.date:'—')+'｜样本区间 '+K.first_date+' ~ '+(E?E.date:K.official_date)+
+ '｜'+K.n_days.toLocaleString()+' 个交易日';"""
+_new_hdr2 = """ '实时更新 '+fd(K.first_date)+'-'+fd(E?E.date:K.official_date)+'，累计'+K.n_days+'个交易日';"""
+assert _old_hdr2 in out, "静态 hdrSub v2 未找到"
+out = out.replace(_old_hdr2, _new_hdr2)
+out = out.replace("""document.getElementById('hdrSub').textContent =
+ '实时更新""", """function fd(d){var p=d.split('-');return +p[0]+'/'+(+p[1])+'/'+(+p[2]);}
+document.getElementById('hdrSub').textContent =
+ '实时更新""")
 out = out.replace("低' + K.to_290.toFixed(2) + ' pp</span>'", "低' + K.to_290.toFixed(2) + '个百分点</span>'")
 out = out.replace("高' + K.to_230.toFixed(2) + ' pp</span>'", "高' + K.to_230.toFixed(2) + '个百分点</span>'")
 
@@ -376,9 +385,9 @@ LIVE = r"""
     var h = document.getElementById('estHint');
     if (h) h.textContent = (inT ? '盘中实时推算' : '实时行情推算') +
       ' · 官方值待 T+1 发布' + (cb.gap > 1 ? ' · 官方数据滞后' : '');
+    function fd(d){var p=d.split('-');return +p[0]+'/'+(+p[1])+'/'+(+p[2]);}
     document.getElementById('hdrSub').textContent =
-      '实时推算 ' + q.date + '｜样本区间 ' + S.dates[0] + ' ~ ' + q.date +
-      '｜' + N.toLocaleString() + ' 个交易日';
+      '实时更新 ' + fd(S.dates[0]) + '-' + fd(q.date) + '，累计' + N + '个交易日';
     setStat();
   }
 

@@ -254,9 +254,9 @@ function axisDate(){ return {type:'category',data:S.dates,boundaryGap:false,
   axisTick:{show:false},splitLine:{show:false}}; }
 
 /* ---------- header / KPI ---------- */
+function fd(d){var p=d.split('-');return +p[0]+'/'+(+p[1])+'/'+(+p[2]);}
 document.getElementById('hdrSub').textContent =
- '实时推算 '+(E?E.date:'—')+'｜样本区间 '+K.first_date+' ~ '+(E?E.date:K.official_date)+
- '｜'+K.n_days.toLocaleString()+' 个交易日';
+ '实时更新 '+fd(K.first_date)+'-'+fd(E?E.date:K.official_date)+'，累计'+K.n_days+'个交易日';
 document.getElementById('hdrBadge').textContent = '更新日期 '+meta_generated();
 function meta_generated(){ return DATA.meta.generated_at.slice(0,10); }
 document.getElementById('offHint').textContent = '官方公布值 · 收盘值 · 非实时';
@@ -549,9 +549,9 @@ window.addEventListener('resize',function(){Object.keys(charts).forEach(function
     var h = document.getElementById('estHint');
     if (h) h.textContent = (inT ? '盘中实时推算' : '实时行情推算') +
       ' · 官方值待 T+1 发布' + (cb.gap > 1 ? ' · 官方数据滞后' : '');
+    function fd(d){var p=d.split('-');return +p[0]+'/'+(+p[1])+'/'+(+p[2]);}
     document.getElementById('hdrSub').textContent =
-      '实时推算 ' + q.date + '｜样本区间 ' + S.dates[0] + ' ~ ' + q.date +
-      '｜' + N.toLocaleString() + ' 个交易日';
+      '实时更新 ' + fd(S.dates[0]) + '-' + fd(q.date) + '，累计' + N + '个交易日';
     setStat();
   }
 
