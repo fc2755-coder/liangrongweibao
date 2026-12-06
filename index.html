@@ -118,7 +118,7 @@ table.t td.txt{text-align:left;white-space:normal;line-height:1.5}
 <div class="panel on" id="p0">
   <div class="card">
     <h3>全市场两融维保比例与中证全指走势对比</h3>
-    <div class="hint">红＝全市场两融维保比例；蓝＝中证全指 000985.CSI。阴影为 290/230 阈值区，可缩放。</div>
+    <div class="hint">红线＝全市场两融维保比例；蓝线＝中证全指 000985.CSI。阴影为 290/230 阈值区，可缩放。</div>
     <div class="ctrl" id="rangeCtrl"></div>
     <div class="chart tall" id="c_main"></div>
   </div>
@@ -131,7 +131,7 @@ table.t td.txt{text-align:left;white-space:normal;line-height:1.5}
   <div class="card"><h3>口径与来源</h3><div id="sources"></div></div>
   <div class="card"><h3>数据状态与缺口披露</h3><div id="gaps"></div></div>
   <div class="card"><h3>每日更新</h3>
-    <div class="srcline"><b>更新频率</b><span>本页数据随交易日自动更新；官方维保比例为 T-1 口径。</span></div>
+    <div class="srcline"><b>更新频率</b><span>本页数据随交易日自动更新；官方维保比例数据为 T+1 发布，T 指交易日。</span></div>
   </div>
   </div>
 
@@ -165,8 +165,8 @@ table.t td.txt{text-align:left;white-space:normal;line-height:1.5}
 </div>
 
 <div class="panel" id="p3">
-  <div class="card"><h3>维保比例 × 融资余额（沪深京三市）</h3>
-    <div class="hint">左轴维保比例，右轴融资余额（亿元）。两者水平相关度不高，说明维保主要由指数涨跌驱动、而非杠杆规模。</div>
+  <div class="card"><h3>维保比例 × 融资融券余额（沪深京三市）</h3>
+    <div class="hint">左轴维保比例，右轴融资融券余额（亿元）。两者水平相关度不高，说明维保主要由指数涨跌驱动、而非杠杆规模。</div>
     <div class="chart tall" id="c_bal"></div></div>
   <div class="card"><h3>维保比例 × 市场宽度 / 成交集中度</h3>
     <div class="hint">市场宽度＝站上 30 日均线个股占比；集中度＝前 5% 成交额个股占比（均来自主看板长周期序列）。</div>
@@ -265,7 +265,7 @@ document.getElementById('offDelta').innerHTML = '<span class="'+cls(K.dwb)+'">'+
 document.getElementById('offKv').innerHTML =
  kv('中证全指（收盘 '+K.official_date+'）',K.csi.toFixed(2))+
  kv('中证全指当日涨跌幅', '<span class="'+cls(K.ret)+'">'+fmt(K.ret,2,true)+'%</span>')+
- kv('分位值', K.pct_all.toFixed(1)+'%');
+ kv('历史分位数（2015年以来）', K.pct_all.toFixed(1)+'%');
 function kv(a,b){ return '<tr><td>'+a+'</td><td>'+b+'</td></tr>'; }
 document.getElementById('mini4').innerHTML = [
  ['期间均值',K.mean_all.toFixed(2)+'%','2015/7/29至最新收盘日'],
@@ -407,13 +407,13 @@ function drawQuant(){
 function drawBal(){
  var c=C('c_bal'); if(!c) return;
  c.setOption({backgroundColor:'#fff',animation:false,
-  tooltip:{trigger:'axis'},legend:{data:['维持担保比例','融资余额'],top:4,textStyle:{color:'#5b6785'}},
+  tooltip:{trigger:'axis'},legend:{data:['维持担保比例','融资融券余额'],top:4,textStyle:{color:'#5b6785'}},
   grid:baseGrid(),xAxis:axisDate(),
   yAxis:[{type:'value',name:'维保 %',min:210,max:312,axisLabel:{color:GREY},splitLine:{lineStyle:{color:'#eef1f8'}}},
-         {type:'value',name:'融资余额 亿',axisLabel:{color:GREY},splitLine:{show:false}}],
+         {type:'value',name:'融资融券余额 亿',axisLabel:{color:GREY},splitLine:{show:false}}],
   dataZoom:[{type:'inside'},dz()],
   series:[{name:'维持担保比例',type:'line',data:S.wb,showSymbol:false,sampling:'lttb',lineStyle:{color:RED,width:1.4}},
-   {name:'融资余额',type:'line',data:S.bal_yi,yAxisIndex:1,showSymbol:false,sampling:'lttb',
+   {name:'融资融券余额',type:'line',data:S.bal_yi,yAxisIndex:1,showSymbol:false,sampling:'lttb',
     lineStyle:{color:BLUE,width:1.4},areaStyle:{color:'rgba(43,74,155,.08)'}}]});
 }
 
@@ -472,7 +472,7 @@ document.getElementById('t_robust').innerHTML=tbl(
 document.getElementById('boundary').innerHTML=bold(DATA.notes[4].s);
 
 document.getElementById('t_recent').innerHTML=tbl(
- ['交易日','比例(%)','较前一日(pp)','中证全指','涨跌幅(%)','融资余额(亿)','全样本分位','状态'],
+ ['交易日','比例(%)','较前一日(pp)','中证全指','涨跌幅(%)','融资融券余额(亿)','分位数','状态'],
  DATA.recent.map(function(r){return [r.date,
   '<span style="color:#d92b2b;font-weight:600">'+r.wb.toFixed(2)+'</span>',
   '<span class="'+cls(r.dwb)+'">'+fmt(r.dwb,2,true)+'</span>',r.csi.toFixed(2),
@@ -488,8 +488,8 @@ document.getElementById('envNote').innerHTML='<b>杠杆水位</b><span>'+bold(DA
 document.getElementById('sources').innerHTML=DATA.sources.map(function(s){
  return '<div class="srcline"><b>'+s.k+'</b><span>'+esc(s.v)+'</span></div>';}).join('');
 document.getElementById('gaps').innerHTML=
- '<div class="srcline"><b>官方值</b><span>中证数据 T-1 发布，最新 '+K.official_date+'。</span></div>'+
- '<div class="srcline"><b>实时推算</b><span>'+(E?(E.date+' 官方值尚未发布，页面大卡为模型推算值，非官方发布。'):'当前无行情数据，未提供推算值。')+'</span></div>'+
+ '<div class="srcline"><b>官方值</b><span>由中证数据网站 T+1 日发布，T 指交易日。</span></div>'+
+ '<div class="srcline"><b>实时推算</b><span>当日盘中两融维保比例系模型实时推算，非官方发布值，仅供参考。</span></div>'+
  '<div class="srcline"><b>已知局限</b><span>前瞻收益为收盘价口径，未计分红与交易成本。</span></div>';
 
 /* ---------- 初始化全部图表 ---------- */
@@ -543,7 +543,7 @@ window.addEventListener('resize',function(){Object.keys(charts).forEach(function
       kv('前一交易日两融维持担保比例', baseWb.toFixed(2) + '%') +
       kv('维保比例较2015年以来历史均值', '<span class="' + cls(K.vs_mean) + '">' + fmt(K.vs_mean,2,true) + ' pp</span>') +
       kv('<span style="color:#d93025;font-weight:700">距290%市场过热线</span>', '<span style="color:#d93025;font-weight:700">低' + K.to_290.toFixed(2) + '个百分点</span>') +
-      kv('距 230% 底部线', '<span style="color:#d93025;font-weight:700">高' + K.to_230.toFixed(2) + '个百分点</span>') +
+      kv('<span style="color:#d93025;font-weight:700">距230%市场底部线</span>', '<span style="color:#d93025;font-weight:700">高' + K.to_230.toFixed(2) + '个百分点</span>') +
       kv('推算模型', 'Δ市场两融平均维持担保比例(%) = ' + M.alpha_250.toFixed(4) + ' + ' + M.beta_250.toFixed(4) + ' × 中证全指日涨跌幅(%)') +
       kv('数据来源', '中证数据 · 同花顺 · 腾讯行情 https://qt.gtimg.cn/q=sh000985,sh000001');
     var h = document.getElementById('estHint');

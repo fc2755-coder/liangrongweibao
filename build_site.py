@@ -23,11 +23,11 @@ _d = json.loads(re.search(r"var DATA = (\{.*\});\s*$", _dj, re.S).group(1))
 _d["sources"] = [
     {"k": "维保比例", "v": "中证数据官网公布的账户加权平均维持担保比例，日度，2015-07-29 起。"},
     {"k": "中证全指", "v": "000985.CSI 收盘价，日度。"},
-    {"k": "融资余额", "v": "沪深京三市融资融券余额（亿元），日度。"},
+    {"k": "融资融券余额", "v": "沪深京三市融资融券余额（亿元），日度。"},
     {"k": "阈值 290/230", "v": "经验阈值：历史上跌破 230% 多对应系统性出清末段，触及 290% 多对应情绪过热阶段。"},
     {"k": "前瞻收益", "v": "信号触发后未来 20 / 60 个交易日中证全指累计涨跌幅（收盘价口径，未计分红与交易成本）。"},
     {"k": "实时推算", "v": "当日官方值发布前，页面大卡基于维保比例与指数的历史统计关系给出推算值，非官方发布，仅供内部参考。"},
-    {"k": "分位", "v": "当前值在 2015 年以来全样本中的历史百分位。"},
+    {"k": "分位数", "v": "当前值在 2015 年以来全样本中的历史百分位。"},
 ]
 _WIN = [
     ("全样本 2015-07-29 起", "2015-07-29", None),
@@ -44,7 +44,9 @@ for _s, (_l, _st, _en) in zip(_d.get("stats", []), _WIN):
         _s["end"] = _en
 for _n in _d.get("notes", []):
     if _n.get("t") == "口径与缺口":
-        _n["s"] = "官方维保比例为 T-1 发布；当日大卡为模型推算值，非官方发布。前瞻收益为收盘价口径，未计分红与交易成本。"
+        _n["s"] = "官方维保比例由中证数据网站 T+1 日发布（T 指交易日）；当日盘中大卡为模型实时推算，非官方发布值。前瞻收益为收盘价口径，未计分红与交易成本。"
+    if _n.get("t") == "杠杆环境":
+        _n["s"] = _n["s"].replace("融资余额 ", "融资融券余额 ", 1)
 io.open("data.js", "w", encoding="utf-8").write("var DATA = " + json.dumps(_d, ensure_ascii=False) + ";\n")
 
 # 2) 先在原始文本上完成锚点替换（依赖未清洗的属性做定位）：
@@ -146,8 +148,8 @@ out = out.replace("drawMain();drawDist();drawScatter();drawRoll();drawEvents();"
 m8 = re.search(r"getElementById\('gaps'\)\.innerHTML=.*?';\n", out, re.S)
 assert m8, "gaps 渲染块未找到"
 gaps_new = ("getElementById('gaps').innerHTML=\n"
-    " '<div class=\"srcline\"><b>官方值</b><span>中证数据 T-1 发布，最新 '+K.official_date+'。</span></div>'+\n"
-    " '<div class=\"srcline\"><b>实时推算</b><span>'+(E?(E.date+' 官方值尚未发布，页面大卡为模型推算值，非官方发布。'):'当前无行情数据，未提供推算值。')+'</span></div>'+\n"
+    " '<div class=\"srcline\"><b>官方值</b><span>由中证数据网站 T+1 日发布，T 指交易日。</span></div>'+\n"
+    " '<div class=\"srcline\"><b>实时推算</b><span>当日盘中两融维保比例系模型实时推算，非官方发布值，仅供参考。</span></div>'+\n"
     " '<div class=\"srcline\"><b>已知局限</b><span>前瞻收益为收盘价口径，未计分红与交易成本。</span></div>';\n")
 out = out.replace(m8.group(0), gaps_new)
 
@@ -156,7 +158,7 @@ m9 = re.search(r'  <div class="card"><h3>每日更新</h3>.*?</div>\n</div>\n\n<
 assert m9, "每日更新卡未找到"
 out = out.replace(m9.group(0),
     '  <div class="card"><h3>每日更新</h3>\n'
-    '    <div class="srcline"><b>更新频率</b><span>本页数据随交易日自动更新；官方维保比例为 T-1 口径。</span></div>\n'
+    '    <div class="srcline"><b>更新频率</b><span>本页数据随交易日自动更新；官方维保比例数据为 T+1 发布，T 指交易日。</span></div>\n'
     '  </div>\n</div>\n\n<div class="footer">')
 
 # c) footer 数据源行简化
@@ -177,7 +179,7 @@ _old_offkv = """ kv('指数较前一交易日', '<span class="'+cls(K.ret)+'">'+
  kv('全样本分位 / 2018起分位', K.pct_all.toFixed(1)+'% / '+K.pct_2018.toFixed(1)+'%')+
  kv('数据状态', '<span class="tag">已对齐 T-1</span>');"""
 _new_offkv = """ kv('中证全指当日涨跌幅', '<span class="'+cls(K.ret)+'">'+fmt(K.ret,2,true)+'%</span>')+
- kv('分位值', K.pct_all.toFixed(1)+'%');"""
+ kv('历史分位数（2015年以来）', K.pct_all.toFixed(1)+'%');"""
 assert _old_offkv in out, "offKv 块未找到"
 out = out.replace(_old_offkv, _new_offkv)
 
@@ -256,7 +258,7 @@ out = out.replace(_old_lab, _new_lab)
 # e) 总览主图标题与图例：去掉双轴表述
 out = out.replace("比例 × 中证全指（双轴，刻度各自独立）", "全市场两融维保比例与中证全指走势对比")
 out = out.replace("红＝平均维持担保比例（左轴）；蓝＝中证全指 000985.CSI（右轴）。阴影为 290/230 阈值区，可缩放。",
-                  "红＝全市场两融维保比例；蓝＝中证全指 000985.CSI。阴影为 290/230 阈值区，可缩放。")
+                  "红线＝全市场两融维保比例；蓝线＝中证全指 000985.CSI。阴影为 290/230 阈值区，可缩放。")
 
 # f) 主图：删 20 日均线；红/绿加深
 out = out.replace("legend:{data:['维持担保比例','中证全指','20日均线'],top:4,",
@@ -311,6 +313,14 @@ document.getElementById('hdrSub').textContent =
  '实时更新""")
 out = out.replace("低' + K.to_290.toFixed(2) + ' pp</span>'", "低' + K.to_290.toFixed(2) + '个百分点</span>'")
 out = out.replace("高' + K.to_230.toFixed(2) + ' pp</span>'", "高' + K.to_230.toFixed(2) + '个百分点</span>'")
+
+# k) 「融资余额」→「融资融券余额」（口径一致性：维保比例含融券）；明细表头「全样本分位」→「分位数」
+out = out.replace("维保比例 × 融资余额（沪深京三市）", "维保比例 × 融资融券余额（沪深京三市）")
+out = out.replace("左轴维保比例，右轴融资余额（亿元）。", "左轴维保比例，右轴融资融券余额（亿元）。")
+out = out.replace("legend:{data:['维持担保比例','融资余额'],top:4", "legend:{data:['维持担保比例','融资融券余额'],top:4")
+out = out.replace("name:'融资余额 亿'", "name:'融资融券余额 亿'")
+out = out.replace("{name:'融资余额',type:'line',data:S.bal_yi", "{name:'融资融券余额',type:'line',data:S.bal_yi")
+out = out.replace("'融资余额(亿)','全样本分位'", "'融资融券余额(亿)','分位数'")
 
 # c) 情景输入 recalc() 的标签与新口径对齐
 _old_rc = """ document.getElementById('estDelta').innerHTML='<span class="'+cls(dw)+'">较基准 '+fmt(dw,2,true)+' pp</span>'+
@@ -379,7 +389,7 @@ LIVE = r"""
       kv('前一交易日两融维持担保比例', baseWb.toFixed(2) + '%') +
       kv('维保比例较2015年以来历史均值', '<span class="' + cls(K.vs_mean) + '">' + fmt(K.vs_mean,2,true) + ' pp</span>') +
       kv('<span style="color:#d93025;font-weight:700">距290%市场过热线</span>', '<span style="color:#d93025;font-weight:700">低' + K.to_290.toFixed(2) + '个百分点</span>') +
-      kv('距 230% 底部线', '<span style="color:#d93025;font-weight:700">高' + K.to_230.toFixed(2) + '个百分点</span>') +
+      kv('<span style="color:#d93025;font-weight:700">距230%市场底部线</span>', '<span style="color:#d93025;font-weight:700">高' + K.to_230.toFixed(2) + '个百分点</span>') +
       kv('推算模型', 'Δ市场两融平均维持担保比例(%) = ' + M.alpha_250.toFixed(4) + ' + ' + M.beta_250.toFixed(4) + ' × 中证全指日涨跌幅(%)') +
       kv('数据来源', '中证数据 · 同花顺 · 腾讯行情 https://qt.gtimg.cn/q=sh000985,sh000001');
     var h = document.getElementById('estHint');
