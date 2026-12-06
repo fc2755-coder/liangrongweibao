@@ -273,7 +273,7 @@ document.getElementById('mini4').innerHTML = [
  ['期间最高',K.max.toFixed(2)+'%',K.max_date],
  ['期间最低',K.min.toFixed(2)+'%',K.min_date],
  ['日变化相关性',K.corr_change.toFixed(4),'Δ维保 vs 指数日收益']
-].map(function(x,i){return '<div class="mini"><div class="lab">'+x[0]+'</div><div class="val" '+
+].map(function(x,i){return '<div class="mini"><div class="lab" style="display:inline-block;background:#2f47a8;color:#fff;font-size:13px;font-weight:600;padding:3px 12px;border-radius:8px">'+x[0]+'</div><div class="val" '+
   (i===1?'style="color:#d92b2b"':(i===2?'style="color:#0a9d58"':''))+'>'+x[1]+'</div><div class="ext">'+x[2]+'</div></div>';}).join('');
 
 /* ---------- 实时推算（可交互情景假设） ---------- */

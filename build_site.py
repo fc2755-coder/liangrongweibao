@@ -247,6 +247,12 @@ _new_tail = """';"""
 assert _old_tail in out, "offDelta 分位后缀未找到"
 out = out.replace(_old_tail, _new_tail)
 
+# d) 总览四张迷你卡（期间均值/最高/最低/日变化相关性）：标签做成与页签同规格的蓝底徽章
+_old_lab = """'<div class="mini"><div class="lab">'+x[0]+'</div><div class="val" '+"""
+_new_lab = """'<div class="mini"><div class="lab" style="display:inline-block;background:#2f47a8;color:#fff;font-size:13px;font-weight:600;padding:3px 12px;border-radius:8px">'+x[0]+'</div><div class="val" '+"""
+assert _old_lab in out, "mini4 lab 未找到"
+out = out.replace(_old_lab, _new_lab)
+
 # c) 情景输入 recalc() 的标签与新口径对齐
 _old_rc = """ document.getElementById('estDelta').innerHTML='<span class="'+cls(dw)+'">较基准 '+fmt(dw,2,true)+' pp</span>'+
    '';
