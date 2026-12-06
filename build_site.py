@@ -65,10 +65,11 @@ out = re.sub(r"<!--pnid:[^>]*-->", "", out)
 TITLES = [
     ("<title>两融维持担保比例 · 杠杆账户风险与指数前瞻</title>", "<title>两融维保比例与市场走势看板</title>"),
     ("<h1>融资融券 · 两融维持担保比例与市场走势</h1>", "<h1>两融维保比例与市场走势看板</h1>"),
-    ("<h3>盘后推算维持担保比例", "<h3>全市场两融平均维持担保比例"),
-    ("模型推算 · 非官方发布值", "模型实时推算"),
+    ("<h3>盘后推算维持担保比例", "<h3>全市场两融维保比例"),
+    ("模型推算 · 非官方发布值",
+     '<span class="tag warn" style="color:#d93025;font-size:15px;font-weight:700;padding:2px 10px">模型实时推算</span>'),
     ('<h3>最新平均维持担保比例 <span class="tag">官网公布值</span>',
-     '<h3>全市场两融平均维持担保比例 <span class="tag">官方公布值</span>'),
+     '<h3>全市场两融维保比例 <span class="tag">官方公布值</span>'),
     ("'盘后推算 '+E.date):'无盘后推算'", "'实时推算 '+E.date):'无实时推算'"),
     ("'弹性模型推算 · 官方值待 T+1 发布'", "'实时推算 · 官方值待 T+1 发布'"),
     ("/* ---------- 盘后推算（可交互） ---------- */",
@@ -231,7 +232,7 @@ out = out.replace(mt.group(0), "")
 # a) 静态副标题：实时推算日期提前，去掉「数据截至」
 _old_hdr = """ '数据截至 '+K.official_date+'｜样本区间 '+K.first_date+' ~ '+K.official_date+
  '｜'+K.n_days.toLocaleString()+' 个交易日｜'+(E?('实时推算 '+E.date):'无实时推算');"""
-_new_hdr = """ '实时推算 '+(E?E.date:'—')+'｜样本区间 '+K.first_date+' ~ '+K.official_date+
+_new_hdr = """ '实时推算 '+(E?E.date:'—')+'｜样本区间 '+K.first_date+' ~ '+(E?E.date:K.official_date)+
  '｜'+K.n_days.toLocaleString()+' 个交易日';"""
 assert _old_hdr in out, "静态 hdrSub 未找到"
 out = out.replace(_old_hdr, _new_hdr)
@@ -307,7 +308,7 @@ LIVE = r"""
       kv('中证全指（实时 ' + q.t + '）', q.csi.toFixed(2)) +
       kv('中证全指实时涨跌幅', '<span class="' + cls(r) + '">' + fmt(r,2,true) + '%</span>') +
       kv('前一交易日两融维持担保比例', baseWb.toFixed(2) + '%') +
-      kv('维保比例较15年以来历史均值', '<span class="' + cls(K.vs_mean) + '">' + fmt(K.vs_mean,2,true) + ' pp</span>') +
+      kv('维保比例较2015年以来历史均值', '<span class="' + cls(K.vs_mean) + '">' + fmt(K.vs_mean,2,true) + ' pp</span>') +
       kv('距 290% 过热线', '低' + K.to_290.toFixed(2) + ' pp') +
       kv('距 230% 底部线', '高' + K.to_230.toFixed(2) + ' pp') +
       kv('推算模型', 'Δ市场两融平均维持担保比例(%) = ' + M.alpha_250.toFixed(4) + ' + ' + M.beta_250.toFixed(4) + ' × 中证全指日涨跌幅(%)') +
@@ -316,7 +317,7 @@ LIVE = r"""
     if (h) h.textContent = (inT ? '盘中实时推算' : '实时行情推算') +
       ' · 官方值待 T+1 发布' + (cb.gap > 1 ? ' · 官方数据滞后' : '');
     document.getElementById('hdrSub').textContent =
-      '实时推算 ' + q.date + '｜样本区间 ' + S.dates[0] + ' ~ ' + baseDate +
+      '实时推算 ' + q.date + '｜样本区间 ' + S.dates[0] + ' ~ ' + q.date +
       '｜' + N.toLocaleString() + ' 个交易日';
     setStat();
   }

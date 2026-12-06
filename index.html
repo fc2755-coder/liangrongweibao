@@ -93,7 +93,7 @@ table.t td.txt{text-align:left;white-space:normal;line-height:1.5}
 
 <div class="big2">
   <div class="card est">
-    <h3>全市场两融平均维持担保比例 <span class="tag warn">模型实时推算</span></h3>
+    <h3>全市场两融维保比例 <span class="tag warn"><span class="tag warn" style="color:#d93025;font-size:15px;font-weight:700;padding:2px 10px">模型实时推算</span></span></h3>
     <div class="hint" id="estHint"></div>
     <div class="big-num"><span id="estVal">—</span><small>%</small></div>
     <div class="delta" id="estDelta"></div>
@@ -104,7 +104,7 @@ table.t td.txt{text-align:left;white-space:normal;line-height:1.5}
     </div>
   </div>
   <div class="card">
-    <h3>全市场两融平均维持担保比例 <span class="tag">官方公布值</span></h3>
+    <h3>全市场两融维保比例 <span class="tag">官方公布值</span></h3>
     <div class="hint" id="offHint"></div>
     <div class="big-num"><span id="offVal">—</span><small>%</small></div>
     <div class="delta" id="offDelta"></div>
@@ -256,7 +256,7 @@ function axisDate(){ return {type:'category',data:S.dates,boundaryGap:false,
 
 /* ---------- header / KPI ---------- */
 document.getElementById('hdrSub').textContent =
- '实时推算 '+(E?E.date:'—')+'｜样本区间 '+K.first_date+' ~ '+K.official_date+
+ '实时推算 '+(E?E.date:'—')+'｜样本区间 '+K.first_date+' ~ '+(E?E.date:K.official_date)+
  '｜'+K.n_days.toLocaleString()+' 个交易日';
 document.getElementById('hdrBadge').textContent = '更新日期 '+meta_generated();
 function meta_generated(){ return DATA.meta.generated_at.slice(0,10); }
@@ -545,7 +545,7 @@ window.addEventListener('resize',function(){Object.keys(charts).forEach(function
       kv('中证全指（实时 ' + q.t + '）', q.csi.toFixed(2)) +
       kv('中证全指实时涨跌幅', '<span class="' + cls(r) + '">' + fmt(r,2,true) + '%</span>') +
       kv('前一交易日两融维持担保比例', baseWb.toFixed(2) + '%') +
-      kv('维保比例较15年以来历史均值', '<span class="' + cls(K.vs_mean) + '">' + fmt(K.vs_mean,2,true) + ' pp</span>') +
+      kv('维保比例较2015年以来历史均值', '<span class="' + cls(K.vs_mean) + '">' + fmt(K.vs_mean,2,true) + ' pp</span>') +
       kv('距 290% 过热线', '低' + K.to_290.toFixed(2) + ' pp') +
       kv('距 230% 底部线', '高' + K.to_230.toFixed(2) + ' pp') +
       kv('推算模型', 'Δ市场两融平均维持担保比例(%) = ' + M.alpha_250.toFixed(4) + ' + ' + M.beta_250.toFixed(4) + ' × 中证全指日涨跌幅(%)') +
@@ -554,7 +554,7 @@ window.addEventListener('resize',function(){Object.keys(charts).forEach(function
     if (h) h.textContent = (inT ? '盘中实时推算' : '实时行情推算') +
       ' · 官方值待 T+1 发布' + (cb.gap > 1 ? ' · 官方数据滞后' : '');
     document.getElementById('hdrSub').textContent =
-      '实时推算 ' + q.date + '｜样本区间 ' + S.dates[0] + ' ~ ' + baseDate +
+      '实时推算 ' + q.date + '｜样本区间 ' + S.dates[0] + ' ~ ' + q.date +
       '｜' + N.toLocaleString() + ' 个交易日';
     setStat();
   }
