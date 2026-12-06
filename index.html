@@ -262,12 +262,11 @@ document.getElementById('hdrBadge').textContent = '更新日期 '+meta_generated
 function meta_generated(){ return DATA.meta.generated_at.slice(0,10); }
 document.getElementById('offHint').textContent = '官方公布值 · 收盘值 · 非实时';
 document.getElementById('offVal').textContent = K.wb.toFixed(2);
-document.getElementById('offDelta').innerHTML = '<span class="'+cls(K.dwb)+'">'+K.official_date+' 较前一交易日收盘 '+fmt(K.dwb,2,true)+' pp</span>'+
- '　<span class="muted" style="font-weight:400">2015年7月以来分位 '+K.pct_all.toFixed(1)+'%</span>';
+document.getElementById('offDelta').innerHTML = '<span class="'+cls(K.dwb)+'">'+K.official_date+' 收盘 · 官方公布值 · 较前一交易日 '+fmt(K.dwb,2,true)+' pp</span>';
 document.getElementById('offKv').innerHTML =
  kv('中证全指（收盘 '+K.official_date+'）',K.csi.toFixed(2))+
  kv('中证全指当日涨跌幅', '<span class="'+cls(K.ret)+'">'+fmt(K.ret,2,true)+'%</span>')+
- kv('2015年7月以来历史分位数', K.pct_all.toFixed(1)+'%');
+ kv('分位值', K.pct_all.toFixed(1)+'%');
 function kv(a,b){ return '<tr><td>'+a+'</td><td>'+b+'</td></tr>'; }
 document.getElementById('mini4').innerHTML = [
  ['期间均值',K.mean_all.toFixed(2)+'%','2015-07-29 起全样本'],

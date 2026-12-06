@@ -177,7 +177,7 @@ _old_offkv = """ kv('指数较前一交易日', '<span class="'+cls(K.ret)+'">'+
  kv('全样本分位 / 2018起分位', K.pct_all.toFixed(1)+'% / '+K.pct_2018.toFixed(1)+'%')+
  kv('数据状态', '<span class="tag">已对齐 T-1</span>');"""
 _new_offkv = """ kv('中证全指当日涨跌幅', '<span class="'+cls(K.ret)+'">'+fmt(K.ret,2,true)+'%</span>')+
- kv('2015年7月以来历史分位数', K.pct_all.toFixed(1)+'%');"""
+ kv('分位值', K.pct_all.toFixed(1)+'%');"""
 assert _old_offkv in out, "offKv 块未找到"
 out = out.replace(_old_offkv, _new_offkv)
 
@@ -237,11 +237,15 @@ _new_hdr = """ '实时推算 '+(E?E.date:'—')+'｜样本区间 '+K.first_date+
 assert _old_hdr in out, "静态 hdrSub 未找到"
 out = out.replace(_old_hdr, _new_hdr)
 
-# b) 右卡 delta：日期前置，标明是哪一天的变动
+# b) 右卡 delta：日期前置标明哪一天 + 交代官方口径；灰色分位后缀删除
 _old_od = """'<span class="'+cls(K.dwb)+'">较前一交易日 '+fmt(K.dwb,2,true)+' pp</span>'"""
-_new_od = """'<span class="'+cls(K.dwb)+'">'+K.official_date+' 较前一交易日收盘 '+fmt(K.dwb,2,true)+' pp</span>'"""
+_new_od = """'<span class="'+cls(K.dwb)+'">'+K.official_date+' 收盘 · 官方公布值 · 较前一交易日 '+fmt(K.dwb,2,true)+' pp</span>'"""
 assert _old_od in out, "offDelta 未找到"
 out = out.replace(_old_od, _new_od)
+_old_tail = """'+\n '　<span class="muted" style="font-weight:400">2015年7月以来分位 '+K.pct_all.toFixed(1)+'%</span>';"""
+_new_tail = """';"""
+assert _old_tail in out, "offDelta 分位后缀未找到"
+out = out.replace(_old_tail, _new_tail)
 
 # c) 情景输入 recalc() 的标签与新口径对齐
 _old_rc = """ document.getElementById('estDelta').innerHTML='<span class="'+cls(dw)+'">较基准 '+fmt(dw,2,true)+' pp</span>'+
