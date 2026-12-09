@@ -497,7 +497,7 @@ window.addEventListener('resize',function(){Object.keys(charts).forEach(function
       kv('中证全指（实时 ' + q.t + '）', q.csi.toFixed(2)) +
       kv('中证全指实时涨跌幅', '<span class="' + cls(r) + '">' + fmt(r,2,true) + '%</span>') +
       kv('前一交易日两融维持担保比例', baseWb.toFixed(2) + '%') +
-      kv('维保比例较2015年以来历史均值', '<span class="' + cls(K.vs_mean) + '">' + fmt(K.vs_mean,2,true) + ' pp</span>') +
+      kv('实时维保比例较2015年以来历史均值', '<span class="' + cls(wb - K.mean_all) + '">' + fmt(wb - K.mean_all, 2, true) + ' pp</span>') +
       kv('<span style="color:#d93025;font-weight:700">距290%市场过热线</span>', '<span style="color:#d93025;font-weight:700">低' + K.to_290.toFixed(2) + '个百分点</span>') +
       kv('<span style="color:#d93025;font-weight:700">距230%市场底部线</span>', '<span style="color:#d93025;font-weight:700">高' + K.to_230.toFixed(2) + '个百分点</span>') +
       kv('推算模型', 'Δ市场两融平均维持担保比例(%) = ' + M.alpha_250.toFixed(4) + ' + ' + M.beta_250.toFixed(4) + ' × 中证全指日涨跌幅(%)') +
