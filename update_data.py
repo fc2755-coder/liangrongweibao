@@ -446,6 +446,13 @@ def main():
             S["width"].append(None)
             appended += 1
             print(f"[ok] EDB 追加官方 {dt}: 维保 {off['wb']}%  两融余额 {off['bal_yi']} 亿")
+        # 回填：EDB JSON 中已有日期若缺 bal_yi（此前发布时余额未出），用 EDB 值补上
+        for dt, off in load_edb_official(args.edb):
+            if dt in S["dates"] and off["bal_yi"] is not None:
+                idx = S["dates"].index(dt)
+                if S["bal_yi"][idx] is None:
+                    S["bal_yi"][idx] = off["bal_yi"]
+                    print(f"[ok] EDB 回填 {dt} 两融余额 {off['bal_yi']} 亿")
     else:
         new_days = [(dt, u) for dt, u in fetch_official_list() if dt > last_official]
         new_days.sort()
