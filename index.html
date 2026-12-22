@@ -223,13 +223,17 @@ document.getElementById('offKv').innerHTML =
  kv('中证全指当日涨跌幅', '<span class="'+cls(K.ret)+'">'+fmt(K.ret,2,true)+'%</span>')+
  kv('历史分位数（2015年以来）', K.pct_all.toFixed(1)+'%');
 function kv(a,b){ return '<tr><td>'+a+'</td><td>'+b+'</td></tr>'; }
+var mnbFmt=function(v){return (v==null)?'—':((v>0?'+':'')+v.toFixed(1)+' 亿');};
 document.getElementById('mini4').innerHTML = [
  ['期间均值',K.mean_all.toFixed(2)+'%','2015/7/29至最新收盘日'],
  ['期间最高值',K.max.toFixed(2)+'%',K.max_date],
  ['期间最低值',K.min.toFixed(2)+'%',K.min_date],
- ['日变化相关性',K.corr_change.toFixed(4),'中证全指日收益率']
-].map(function(x,i){return '<div class="mini" style="border:1px solid #eef1f8;box-shadow:none"><div class="lab" style="display:inline-block;background:#2f47a8;color:#fff;font-size:13px;font-weight:600;padding:3px 12px;border-radius:8px">'+x[0]+'</div><div class="val" '+
-  (i===1?'style="color:#d92b2b"':(i===2?'style="color:#0a9d58"':''))+'>'+x[1]+'</div><div class="ext">'+x[2]+'</div></div>';}).join('');
+ ['日变化相关性',K.corr_change.toFixed(4),'中证全指日收益率'],
+ ['当日融资净买入',mnbFmt(K.mnb_last),(K.mnb_date||'—')+' 收盘 · juzi个股口径'],
+ ['近5日融资净买入',mnbFmt(K.mnb_5d),'近20日累计 '+mnbFmt(K.mnb_20d)]
+].map(function(x,i){var pos=(i>=4&&x[1].charAt(0)==='+'),neg=(i>=4&&x[1].charAt(0)==='-');
+ return '<div class="mini" style="border:1px solid #eef1f8;box-shadow:none"><div class="lab" style="display:inline-block;background:#2f47a8;color:#fff;font-size:13px;font-weight:600;padding:3px 12px;border-radius:8px">'+x[0]+'</div><div class="val" '+
+  ((i===1||pos)?'style="color:#d92b2b"':((i===2||neg)?'style="color:#0a9d58"':''))+'>'+x[1]+'</div><div class="ext">'+x[2]+'</div></div>';}).join('');
 
 /* ---------- 实时推算（可交互情景假设） ---------- */
 function recalc(){

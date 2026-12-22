@@ -24,6 +24,7 @@ _d["sources"] = [
     {"k": "维保比例", "v": "中证数据官网公布的账户加权平均维持担保比例，日度，2015-07-29 起。"},
     {"k": "中证全指", "v": "000985.CSI 收盘价，日度。"},
     {"k": "融资融券余额", "v": "沪深京三市融资融券余额（亿元），日度。"},
+    {"k": "融资净买入", "v": "全市场两融标的个股融资净买入合计（亿元），juzi（聚源）个股明细聚合，不含 ETF 等品种，与官方余额口径存在水平差；2015-07-29 起回填。"},
     {"k": "阈值 290/230", "v": "经验阈值：历史上跌破 230% 多对应系统性出清末段，触及 290% 多对应情绪过热阶段。"},
     {"k": "前瞻收益", "v": "信号触发后未来 20 / 60 个交易日中证全指累计涨跌幅（收盘价口径，未计分红与交易成本）。"},
     {"k": "实时推算", "v": "当日官方值发布前，页面大卡基于维保比例与指数的历史统计关系给出推算值，非官方发布，仅供内部参考。"},
@@ -327,6 +328,24 @@ out = out.replace("['期间最低',K.min.toFixed(2)+'%',K.min_date]",
                   "['期间最低值',K.min.toFixed(2)+'%',K.min_date]")
 out = out.replace("['日变化相关性',K.corr_change.toFixed(4),'Δ维保 vs 指数日收益']",
                   "['日变化相关性',K.corr_change.toFixed(4),'中证全指日收益率']")
+
+# 3.13) 2026-12-22 迷你卡扩为 2×3：新增「当日融资净买入」「近5日融资净买入」（juzi 个股聚合口径）
+#       数据字段 K.mnb_last / mnb_date / mnb_5d / mnb_20d 由 update_data.py 合并 margin_agg.json 产出
+_m4block = re.search(r"document\.getElementById\('mini4'\)\.innerHTML = \[.*?\.join\(''\);", out, re.S)
+assert _m4block, "mini4 渲染块未找到"
+_m4new = """var mnbFmt=function(v){return (v==null)?'—':((v>0?'+':'')+v.toFixed(1)+' 亿');};
+document.getElementById('mini4').innerHTML = [
+ ['期间均值',K.mean_all.toFixed(2)+'%','2015/7/29至最新收盘日'],
+ ['期间最高值',K.max.toFixed(2)+'%',K.max_date],
+ ['期间最低值',K.min.toFixed(2)+'%',K.min_date],
+ ['日变化相关性',K.corr_change.toFixed(4),'中证全指日收益率'],
+ ['当日融资净买入',mnbFmt(K.mnb_last),(K.mnb_date||'—')+' 收盘 · juzi个股口径'],
+ ['近5日融资净买入',mnbFmt(K.mnb_5d),'近20日累计 '+mnbFmt(K.mnb_20d)]
+].map(function(x,i){var pos=(i>=4&&x[1].charAt(0)==='+'),neg=(i>=4&&x[1].charAt(0)==='-');
+ return '<div class="mini" style="border:1px solid #eef1f8;box-shadow:none"><div class="lab" style="display:inline-block;background:#2f47a8;color:#fff;font-size:13px;font-weight:600;padding:3px 12px;border-radius:8px">'+x[0]+'</div><div class="val" '+
+  ((i===1||pos)?'style="color:#d92b2b"':((i===2||neg)?'style="color:#0a9d58"':''))+'>'+x[1]+'</div><div class="ext">'+x[2]+'</div></div>';}).join('');"""
+out = out.replace(_m4block.group(0), _m4new)
+assert "mnbFmt" in out and "当日融资净买入" in out, "mini4 净买入卡注入失败"
 
 # j) 页头副标题：数据区间 起止日期（斜杠无前导零），累计N个交易日（无千分位逗号）
 #    fd() 定义必须与调用一同注入，且整句带 assert——此前靠二次锚点插入，前缀一变即静默失配（2026-12-06 右卡空白事故）

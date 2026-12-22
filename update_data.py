@@ -24,6 +24,7 @@ import argparse
 import io
 import json
 import math
+import os
 import re
 import sys
 import urllib.request
@@ -235,6 +236,23 @@ def qtile(sorted_vals, q):
     return sorted_vals[lo] * (1 - f) + sorted_vals[hi] * f
 
 
+def merge_margin(d):
+    """合并 margin_agg.json（juzi MCP 个股聚合，fetch_margin.py 生成）→ S['mnb']（融资净买入，亿元）。
+
+    口径：沪深京两融标的个股合计（不含 ETF 等），与官方「沪深京三市两融余额」存在约
+    1400 亿水平差，仅用于净买入方向与规模展示，不替代官方余额。"""
+    path = os.path.join(os.path.dirname(os.path.abspath(DATA_JS)), "margin_agg.json")
+    if not os.path.exists(path):
+        print("[info] margin_agg.json 不存在，跳过净买入合并")
+        return
+    with open(path, encoding="utf-8") as f:
+        agg = json.load(f)
+    S = d["series"]
+    S["mnb"] = [agg[x]["nb"] if x in agg else None for x in S["dates"]]
+    got = sum(1 for x in S["mnb"] if x is not None)
+    print(f"[ok] 净买入合并：{got}/{len(S['dates'])} 天有 juzi 数据")
+
+
 def recompute_kpi(d):
     S, K = d["series"], d["kpi"]
     n = len(S["dates"])
@@ -278,6 +296,13 @@ def recompute_kpi(d):
         "width": last_w, "conc": last_c,
         "n_days": n, "first_date": S["dates"][0],
     })
+    mnb = S.get("mnb") or []
+    mv = [(i, x) for i, x in enumerate(mnb) if x is not None]
+    if mv:
+        K["mnb_last"] = mv[-1][1]
+        K["mnb_date"] = S["dates"][mv[-1][0]]
+        K["mnb_5d"] = round(sum(x for _, x in mv[-5:]), 2)
+        K["mnb_20d"] = round(sum(x for _, x in mv[-20:]), 2)
 
 
 def recompute_stats(d, prev_last=None):
@@ -489,6 +514,7 @@ def main():
             print(f"[warn] 余额回填失败（不影响主流程）: {e}")
 
     # 2) 重算派生列与统计
+    merge_margin(d)
     derive(S)
     recompute_kpi(d)
     recompute_stats(d, prev_last)
